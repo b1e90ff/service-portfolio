@@ -599,19 +599,23 @@ mod tests {
                     p.id
                 );
                 assert!(seen.insert(p.id.as_str()), "duplicate {}", p.id);
+                let remote_image = p.image.starts_with("http").then_some(&p.image);
                 for url in [&p.live_url, &p.code_url, &p.docs_url]
                     .into_iter()
                     .flatten()
+                    .chain(remote_image)
                 {
                     let uri: Uri = url.parse().unwrap();
                     assert_eq!(uri.scheme_str(), Some("https"), "{url}");
                     assert!(uri.host().is_some_and(|host| !host.is_empty()), "{url}");
                 }
-                assert!(p.image.starts_with("/images/"), "{}", p.image);
                 let date: Date = p.date.parse().unwrap();
                 assert_eq!(date.to_string(), p.date, "{}", p.id);
-                let file = Path::new("public").join(p.image.trim_start_matches('/'));
-                assert!(file.is_file(), "{}", file.display());
+                if remote_image.is_none() {
+                    assert!(p.image.starts_with("/images/"), "{}", p.image);
+                    let file = Path::new("public").join(p.image.trim_start_matches('/'));
+                    assert!(file.is_file(), "{}", file.display());
+                }
             }
             assert!(!m.experience.items.is_empty());
             for s in &m.experience.items {

@@ -179,7 +179,6 @@ mod tests {
     use crate::config::Settings;
     use crate::i18n::I18n;
     use crate::rate_limit::RateLimitConfig;
-    use crate::routes::pages::RENAMED_PROJECTS;
     use crate::view::layout::{THREE_VENDOR, stylesheet_href};
     use axum::body::Body;
     use axum::extract::ConnectInfo;
@@ -431,26 +430,19 @@ mod tests {
         assert!(body.contains(r#"href="/en-US/projects" data-nav data-modal-close"#));
     }
 
-    #[test]
-    fn renamed_projects_keep_old_and_new_ids() {
-        assert_eq!(
-            RENAMED_PROJECTS,
-            [
-                ("helm-repository", "lib-helm-charts"),
-                (
-                    "vogeez-authorization-service",
-                    "service-vogeez-authorization"
-                ),
-                ("teamspeak-bot", "service-teamspeak-bot"),
-                ("portfolio", "service-portfolio"),
-            ]
-        );
-    }
-
     #[tokio::test]
     async fn renamed_projects_redirect_permanently_in_every_locale() {
+        let renamed = [
+            ("helm-repository", "lib-helm-charts"),
+            (
+                "vogeez-authorization-service",
+                "service-vogeez-authorization",
+            ),
+            ("teamspeak-bot", "service-teamspeak-bot"),
+            ("portfolio", "service-portfolio"),
+        ];
         for locale in ["en-US", "de-DE"] {
-            for (old, new) in RENAMED_PROJECTS {
+            for (old, new) in renamed {
                 for query in ["", "?ref=x"] {
                     let res = test_app()
                         .oneshot(

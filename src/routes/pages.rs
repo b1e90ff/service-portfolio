@@ -8,7 +8,7 @@ use crate::state::AppState;
 use crate::view::world::Island;
 use crate::view::{self, Page, layout};
 
-pub(crate) const RENAMED_PROJECTS: &[(&str, &str)] = &[
+const RENAMED_PROJECTS: &[(&str, &str)] = &[
     ("helm-repository", "lib-helm-charts"),
     (
         "vogeez-authorization-service",
