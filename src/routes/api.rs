@@ -6,7 +6,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum_client_ip::{ClientIp, Rejection};
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tracing::warn;
 use validator::Validate;
@@ -54,7 +54,7 @@ pub struct HealthResponse {
 pub async fn health() -> Json<HealthResponse> {
     Json(HealthResponse {
         status: "ok",
-        timestamp: Utc::now().to_rfc3339(),
+        timestamp: Timestamp::now().to_string(),
         uptime: boot_instant().elapsed().as_secs(),
         version: env!("CARGO_PKG_VERSION"),
     })
@@ -141,6 +141,15 @@ pub async fn contact(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn health_reports_the_current_utc_time() {
+        let before = Timestamp::now();
+        let Json(body) = health().await;
+        let reported: Timestamp = body.timestamp.parse().unwrap();
+        assert!((before..=Timestamp::now()).contains(&reported));
+        assert!(body.timestamp.ends_with('Z'), "{}", body.timestamp);
+    }
 
     #[test]
     fn payload_validates_email_and_length() {
