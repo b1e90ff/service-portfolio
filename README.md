@@ -131,4 +131,4 @@ make e2e      # Playwright smoke tests against a local server (desktop + mobile)
 
 Frontend unit tests run the browser modules under `node --test`; `tests/js/register.mjs` maps the `three` import map entries to `public/vendor`. First Playwright run locally: `npm ci && npx playwright install chromium`.
 
-CI on every push and PR runs fmt, clippy, Rust tests, frontend unit tests, browser smoke tests, release build, cargo-audit, and a Docker build.
+CI on every push and PR runs fmt, clippy, Rust tests, frontend unit tests, browser smoke tests, release build, cargo-audit, and a Docker build with a smoke test of the image.

@@ -24,9 +24,13 @@ pub struct SmtpSettings {
     pub starttls: bool,
 }
 
+pub fn bind_from_env() -> String {
+    env::var("PORTFOLIO_BIND").unwrap_or_else(|_| "0.0.0.0:3000".to_string())
+}
+
 impl Settings {
     pub fn from_env() -> Result<Self> {
-        let bind = env::var("PORTFOLIO_BIND").unwrap_or_else(|_| "0.0.0.0:3000".to_string());
+        let bind = bind_from_env();
 
         let base_url = env::var("PORTFOLIO_BASE_URL")
             .or_else(|_| env::var("NEXT_PUBLIC_BASE_URL"))

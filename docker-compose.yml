@@ -23,7 +23,7 @@ services:
       SMTP_TO: ${SMTP_TO:-}
       SMTP_USE_STARTTLS: ${SMTP_USE_STARTTLS:-true}
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:3000/healthz"]
+      test: ["CMD", "/app/portfolio", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3

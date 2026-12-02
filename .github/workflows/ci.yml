@@ -153,4 +153,6 @@ jobs:
           load: true
           tags: portfolio:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
+      - name: smoke test image
+        run: scripts/smoke-image.sh portfolio:ci
