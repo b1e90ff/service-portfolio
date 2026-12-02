@@ -1,134 +1,92 @@
-# portfolio
+# service-portfolio
 
-Server-side rendered personal portfolio built in Rust with Axum, Maud and Tailwind CSS v4.
+The website behind [tat.systems](https://tat.systems): a personal portfolio whose pages are rendered on the server in Rust with Axum, Maud and Tailwind CSS. In the browser they turn into a three.js archipelago.
 
-- [How It Works](#how-it-works)
-- [Frontend](#frontend)
-- [Quick Start](#quick-start)
-- [Helm Chart](#helm-chart)
-- [Routes](#routes)
-- [Configuration](#configuration)
-- [Third-Party Assets](#third-party-assets)
-- [Quality Gates](#quality-gates)
+The repository is `service-portfolio`, the binary and the container image are `portfolio`, the Helm chart is `portfolio-service`.
 
-## How It Works
+- [Run Locally](#run-locally)
+- [Deploy](#deploy)
+- [Configure](#configure)
+- [Develop](#develop)
+- [Architecture](#architecture)
+- [License](#license)
 
-The server renders every page on each request from a typed JSON catalogue under `i18n/<locale>.json` and a Tailwind-compiled stylesheet. Locales are routed under `/<locale>/<path>` with the root redirecting to the configured default. SEO surfaces (sitemap, robots, site.webmanifest, hreflang, OpenGraph, JSON-LD) are emitted server-side per locale. The contact form posts to `/api/contact`, which validates input, rate-limits per IP, and delivers via SMTP through lettre.
+## Run Locally
 
-## Frontend
-
-Every route renders a complete page: an overview intro or a content panel, the island dock and the topbar with mood and language switchers. `public/js/app.js` then lazy-loads the three.js archipelago from `public/js/world/`, flies the camera to the island that belongs to the current route and turns `data-nav` links into in-place transitions: fetch the target page, fly, swap `main`, `pushState`. Project details open as a modal over the project list. Without WebGL or JavaScript the same links fall back to plain page loads over a CSS sky.
-
-| Path | Contents |
-|---|---|
-| `public/js/world/engine.js` | Renderer, sky, lighting moods, camera rig, terrain |
-| `public/js/world/buildings.js` | House, mast, shed, campfire, bridge and other structures |
-| `public/js/world/dogs.js` | Dog models, steering, play and fetch behaviour |
-| `public/js/world/walk.js` | Walkable areas, collision resolve, bridge height, detours |
-| `public/js/world/nature.js` | Trees, tufts and procedural cliff rocks |
-| `public/js/world/water.js` | Waterfalls and streams |
-| `public/js/world/airship.js` | Circling airship |
-| `public/js/world/props.js` | Re-exports the prop modules for scenes |
-| `public/js/world/scenes.js` | Island compositions |
-| `public/js/world/camera.js` | Island layout and camera framing (pure) |
-| `public/js/world/world.js` | Flights, pins, picking |
-| `styles/main.css` | Mood tokens and frosted-glass components |
-
-## Quick Start
+Requires rustup, a C compiler, `make` and `curl`. `make run` fetches the standalone Tailwind binary on first use, builds the CSS and starts the server on http://localhost:3000.
 
 ```bash
-cp .env.example .env
-make css
 make run
 ```
 
-Visit http://localhost:3000.
+No configuration is needed. To change a setting, copy `.env.example` to `.env`, which the server reads at startup, and replace its `SMTP_FROM` and `SMTP_TO`: they name tat.systems mailboxes.
 
-### Production
+## Deploy
 
-Single host with Docker:
+The image holds a statically linked binary on distroless: no shell, no package manager. Its default user is uid 10001. `/app/portfolio healthcheck` inside the container probes the running server.
+
+### Docker Compose
+
+`docker compose up -d --build` builds the image and runs it with a read-only root filesystem and without capabilities. Port 3000 is published on all interfaces. Compose passes on only the `.env` values that `docker-compose.yml` refers to. The contact form needs `SMTP_FROM` and `SMTP_TO` there, because Compose sets them to an empty string otherwise.
+
+### Kubernetes
+
+tat.systems runs on Kubernetes with Istio and the Gateway API. Each release publishes the image `ghcr.io/b1e90ff/portfolio` and the chart `oci://ghcr.io/b1e90ff/charts/portfolio-service` under the same version. Both, and the `web-service` and `istio-sidecar-configurator` charts the chart wraps, are private packages: pulling them takes a ghcr.io login with `read:packages`. Anywhere else, build the image from the `Dockerfile` and set the variables below.
+
+The chart requires the Secret `portfolio-smtp-credentials`, which holds the `SMTP_*` variables, and labels the namespace for sidecar injection after the install, so the first pod starts without a sidecar. Image, route, public URL and client IP source come from `helm/values-production.yaml`, which holds the values for tat.systems only and pulls the image with the Secret `github-credentials`. Its route has no hostname and matches every host on the gateway.
+
+### Releases
+
+Releases are started by hand with the `release` workflow. semantic-release derives the version from the commits and updates the crate, the chart and the production image tag together.
+
+## Configure
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORTFOLIO_BIND` | `0.0.0.0:3000` | IP address and port to listen on |
+| `PORTFOLIO_BASE_URL` | `http://localhost:3000` | Public URL in canonical links, sitemap and OpenGraph. `NEXT_PUBLIC_BASE_URL` and `BASE_URL` are read when it is unset |
+| `PORTFOLIO_LOCALES` | `en-US,de-DE` | Catalogues to load |
+| `PORTFOLIO_DEFAULT_LOCALE` | `en-US` | Redirect target of `/`; must be one of `PORTFOLIO_LOCALES` |
+| `PORTFOLIO_LOG` | `info,portfolio=debug,tower_http=info` | `tracing_subscriber` filter; image and Compose set `info,portfolio=info,tower_http=info` |
+| `PORTFOLIO_CLIENT_IP_SOURCE` | `ConnectInfo` | Where the contact rate limit finds the client IP: an `axum-client-ip` [source name](https://docs.rs/axum-client-ip/1/axum_client_ip/enum.ClientIpSource.html). Behind a proxy, choose the source for a header only the outermost trusted proxy writes, such as `CfConnectingIp`; otherwise all visitors share one limit. Its value is trusted, so the port must be reachable only through that proxy. Without the header the form answers 500 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Collector base URL for span export over OTLP/HTTP; `http://` only. `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` overrides it with a full URL, including `/v1/traces` |
+| `OTEL_SERVICE_NAME` | `portfolio` | Service name on exported spans |
+| `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` | unset | Mail server of the contact form. The form answers 503 while `SMTP_HOST` is empty or one of the three is unset |
+| `SMTP_PORT` | `587` | |
+| `SMTP_FROM`, `SMTP_TO` | `SMTP_USERNAME` | Sender and recipient address. Set both if the username is not a mail address; an empty or invalid address disables the form |
+| `SMTP_USE_STARTTLS` | `true` | `false` selects implicit TLS, usually with port 465 |
+
+## Develop
 
 ```bash
-docker compose up -d --build
+make check    # formatting, clippy, Rust and frontend unit tests
+make e2e      # Playwright smoke tests, desktop and mobile
 ```
 
-Kubernetes via the bundled Helm chart:
+`make help` lists the other targets. The frontend tests need the Node version `package.json` names; before the first `make e2e`, run `npm ci && npx playwright install chromium`, on Linux with `--with-deps`. `scripts/smoke-image.sh <image>` starts a built image and checks that it serves pages and assets.
 
-```bash
-helm install portfolio oci://ghcr.io/b1e90ff/charts/portfolio-service \
-  -f helm/values-production.yaml
-```
+### Content
 
-Both ship the same multi-stage image: non-root uid 10001, read-only rootfs, all caps dropped.
+Page texts and project data live in `i18n/<locale>.json`. A new locale is a catalogue with the shape of `en-US.json` plus its code in `PORTFOLIO_LOCALES`. The meta keywords in `src/keywords.rs` and the country name in `src/view/schema.rs` fall back to English until the locale is added there.
 
-### Adding a Locale
+### Vendored Assets
 
-Drop a new catalogue at `i18n/<locale>.json` mirroring the shape of `en-US.json`, then add the locale code to `PORTFOLIO_LOCALES`.
+The site loads nothing from third parties. `scripts/vendor.sh` fetches three.js and the web fonts from npm against pinned hashes.
 
-## Helm Chart
+## Architecture
 
-The `portfolio-service` Helm chart lives under `helm/` so the chart version, `appVersion` and the deployed image tag are bumped in lockstep with the Rust binary by a single `semantic-release` run. Each release publishes:
+Every page is complete HTML, including its SEO metadata. `public/js/app.js` then loads the archipelago from `public/js/world/`, moves the camera to the island of the current route and turns `data-nav` links into in-place transitions. Without JavaScript or WebGL, or with the browser's data saver on, the same links are plain page loads.
 
-- `ghcr.io/b1e90ff/portfolio:<version>` — application image
-- `ghcr.io/b1e90ff/charts/portfolio-service:<version>` — Helm chart
+The contact form posts to `/api/contact`, which validates the input, limits requests per client IP and sends the message by SMTP.
 
-The chart wraps the generic `web-service` and `istio-sidecar-configurator` charts from `oci://ghcr.io/b1e90ff/charts`. Environment-specific overrides live in `helm/values-production.yaml`. CI runs `helm lint --strict` and renders both value files whenever anything under `helm/**` changes.
+## License
 
-## Routes
-
-| Path | Purpose |
-|---|---|
-| `/` | Redirect to `/<default-locale>` |
-| `/<locale>` | Archipelago overview |
-| `/<locale>/basecamp` | Introduction |
-| `/<locale>/projects` | Project list |
-| `/<locale>/projects/<id>` | Project list with the detail modal open |
-| `/<locale>/about` | About |
-| `/<locale>/experience` | Experience timeline |
-| `/<locale>/contact` | Contact form |
-| `/<locale>/privacy` · `/<locale>/impressum` | Legal pages |
-| `POST /api/contact` | JSON submission, lettre SMTP |
-| `GET /api/health` · `/healthz` | Liveness |
-| `/sitemap.xml` · `/robots.txt` · `/site.webmanifest` | SEO endpoints |
-
-## Configuration
-
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `PORTFOLIO_BIND` | no | `0.0.0.0:3000` | Listen address |
-| `PORTFOLIO_BASE_URL` | no | `http://localhost:3000` | Canonical URL used for OG, sitemap, hreflang |
-| `PORTFOLIO_DEFAULT_LOCALE` | no | `en-US` | Redirect target for `/` |
-| `PORTFOLIO_LOCALES` | no | `en-US,de-DE` | Comma-separated catalogues to load |
-| `PORTFOLIO_LOG` | no | `info,portfolio=debug,tower_http=info` | `tracing_subscriber` filter |
-| `PORTFOLIO_CLIENT_IP_SOURCE` | no | `ConnectInfo` | Client IP source for contact rate limiting: `ConnectInfo`, `CfConnectingIp`, `RightmostXForwardedFor`, `XEnvoyExternalAddress`, `XRealIp`, `TrueClientIp`. Set to the header the outermost trusted proxy writes; production uses `CfConnectingIp` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | no | — | OTLP/HTTP collector base URL (`http://…:4318`); span export stays off while unset. `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` overrides it |
-| `OTEL_SERVICE_NAME` | no | `portfolio` | Service name on exported spans |
-| `SMTP_HOST` | for contact form | — | If unset, `/api/contact` returns 503 |
-| `SMTP_PORT` | no | `587` | |
-| `SMTP_USERNAME` | for contact form | — | |
-| `SMTP_PASSWORD` | for contact form | — | |
-| `SMTP_FROM` | no | `SMTP_USERNAME` | Sender mailbox |
-| `SMTP_TO` | no | `SMTP_USERNAME` | Recipient mailbox |
-| `SMTP_USE_STARTTLS` | no | `true` | Set `false` for implicit TLS on port 465 |
-
-## Third-Party Assets
+The code is under the [Mozilla Public License 2.0](LICENSE). The texts in `i18n/`, the photos, the project images, the logo and the icons in `public/` are not covered by it; all rights reserved. Bundled assets keep their own licenses:
 
 | Asset | Location | License |
 |---|---|---|
-| three.js 0.186.1 | `public/vendor/three-0.186.1/` | MIT |
+| three.js | `public/vendor/` | MIT |
 | Kenney Nature, Fantasy Town and Survival kits (subset) | `public/models/` | CC0 1.0 |
-| Bricolage Grotesque, JetBrains Mono | `assets/fonts/` | OFL 1.1 |
-| Inter (OpenGraph cards) | `assets/fonts/` | OFL 1.1 |
-
-`scripts/vendor.sh` re-fetches three.js and the web fonts from npm and verifies each tarball against its pinned sha512 integrity hash. All assets are self-hosted; the site makes no third-party requests.
-
-## Quality Gates
-
-```bash
-make check    # fmt --check + clippy -D warnings + Rust tests + frontend unit tests
-make e2e      # Playwright smoke tests against a local server (desktop + mobile)
-```
-
-Frontend unit tests run the browser modules under `node --test`; `tests/js/register.mjs` maps the `three` import map entries to `public/vendor`. First Playwright run locally: `npm ci && npx playwright install chromium`.
-
-CI on every push and PR runs fmt, clippy, Rust tests, frontend unit tests, browser smoke tests, release build, cargo-audit, and a Docker build with a smoke test of the image.
+| Bricolage Grotesque, JetBrains Mono, Inter | `assets/fonts/` | OFL 1.1 |
+| Feather icons (subset) | `src/view/icons.rs` | MIT |
+| GitHub and LinkedIn logos | `src/view/icons.rs` | Trademarks of their owners |
