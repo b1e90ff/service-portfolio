@@ -28,7 +28,7 @@ fn panel(locale: &str, m: &Messages, behind_modal: bool) -> Markup {
     let content = html! {
         p class="lead" { (m.projects.description) }
         ul class="projects" {
-            @for project in m.projects.newest_first() {
+            @for project in &m.projects.items {
                 li { (project_card(locale, m, project)) }
             }
         }
@@ -45,7 +45,7 @@ pub fn list_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<V
         "@type": "ItemList",
         "@id": format!("{list_url}#projects"),
         "name": m.projects.title,
-        "itemListElement": m.projects.newest_first().into_iter().enumerate().map(|(i, p)| {
+        "itemListElement": m.projects.items.iter().enumerate().map(|(i, p)| {
             json!({
                 "@type": "ListItem",
                 "position": i + 1,

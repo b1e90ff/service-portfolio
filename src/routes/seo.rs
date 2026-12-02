@@ -58,7 +58,7 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
                 None,
             );
         }
-        for project in m.projects.newest_first() {
+        for project in &m.projects.items {
             let path = format!("/projects/{}", project.id);
             let image = if project.image.starts_with("http") {
                 project.image.clone()

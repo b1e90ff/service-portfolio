@@ -158,8 +158,8 @@ pub fn profile(m: &Messages, lead: &str) -> Markup {
 pub fn signposts(m: &Messages) -> String {
     let labels: Vec<String> = m
         .experience
-        .newest_first()
-        .into_iter()
+        .items
+        .iter()
         .map(|item| {
             let company = item.company.split_whitespace().next().unwrap_or_default();
             format!("{} {company}", item.start)

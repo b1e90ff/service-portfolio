@@ -7,6 +7,7 @@ use axum_client_ip::ClientIpSource;
 
 use crate::config::Settings;
 use crate::i18n::{ExperienceItem, I18N_DIR, I18n, Messages, ProjectItem};
+use crate::ordering::sort_newest_first;
 use crate::state::AppState;
 
 const LOCALES: [&str; 2] = ["en-US", "de-DE"];
@@ -50,8 +51,10 @@ pub fn messages(locale: &str) -> Messages {
     messages.experience.items = vec![
         station("Beta Corp", "2018", "2018 - 2020"),
         station("Gamma Ltd", "2022", "2022 - Present"),
-        station("Alpha GmbH", "2014", "2014 - 2017"),
+        station("Alpha GmbH", "2014", "from 2014 to 2017"),
     ];
+    sort_newest_first(&mut messages.projects.items);
+    sort_newest_first(&mut messages.experience.items);
     messages
 }
 

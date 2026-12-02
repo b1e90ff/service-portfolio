@@ -12,6 +12,8 @@ use std::sync::Arc;
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
+use crate::ordering;
+
 pub const I18N_DIR: &str = "i18n";
 
 #[derive(Debug, Clone)]
@@ -211,6 +213,7 @@ pub struct Experience {
     #[serde(rename = "rolesTitle")]
     pub roles_title: String,
     pub description: String,
+    #[serde(deserialize_with = "ordering::newest_first")]
     pub items: Vec<ExperienceItem>,
 }
 
@@ -240,6 +243,7 @@ pub struct Projects {
     pub back_to_projects: String,
     #[serde(rename = "technologiesTitle")]
     pub technologies_title: String,
+    #[serde(deserialize_with = "ordering::newest_first")]
     pub items: Vec<ProjectItem>,
 }
 

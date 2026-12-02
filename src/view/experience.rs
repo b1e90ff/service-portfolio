@@ -28,7 +28,7 @@ pub fn body(locale: &str, m: &Messages) -> Markup {
         }
         h2 class="section-title" { (m.experience.roles_title) }
         ol class="timeline" {
-            @for item in m.experience.newest_first() {
+            @for item in &m.experience.items {
                 li class="card" {
                     span class="tag tag-accent" { (item.period) }
                     h3 { (item.company) }

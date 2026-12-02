@@ -30,7 +30,7 @@ pub fn basecamp_body(locale: &str, m: &Messages) -> Markup {
     let content = html! {
         (world::profile(m, &m.hero.description))
         ul class="facts" {
-            @if let Some(current) = m.experience.newest_first().first() {
+            @if let Some(current) = m.experience.items.first() {
                 li {
                     a href=(m.hero.current_employer_url) target="_blank" rel="noopener noreferrer" {
                         span { (m.hero.currently_at) }
