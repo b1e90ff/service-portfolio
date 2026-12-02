@@ -88,3 +88,5 @@ The code is under the [Mozilla Public License 2.0](LICENSE). The texts in `i18n/
 | three.js | `public/vendor/` | MIT |
 | Kenney Nature, Fantasy Town and Survival kits (subset) | `public/models/` | CC0 1.0 |
 | Bricolage Grotesque, JetBrains Mono, Inter | `assets/fonts/` | OFL 1.1 |
+| Feather icons (subset) | `src/view/icons.rs` | MIT |
+| GitHub and LinkedIn logos | `src/view/icons.rs` | Trademarks of their owners |
