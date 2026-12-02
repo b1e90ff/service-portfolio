@@ -39,7 +39,7 @@ export function rockKit(ctx) {
 }
 
 /* Boulders set into the cliff wall, with pebbles along the rim, so the edge reads as rock. */
-export function cliffRocks(ctx, parent, lvl, top, height, n, skip = null) {
+export function cliffRocks(ctx, parent, lvl, top, height, n, skip = null, avoid = () => false) {
     const { geos, mats } = rockKit(ctx);
     for (let i = 0; i < n; i++) {
         const a = (i + hash(i, n, 3) * .6) / n * Math.PI * 2;
@@ -53,6 +53,7 @@ export function cliffRocks(ctx, parent, lvl, top, height, n, skip = null) {
         if (i % 3 === 0 && (skip === null || Math.abs(angDiff(a + .1, skip)) >= .4)) {
             const pebble = .06 + k * .05;
             const [px, pz] = at(lvl.fn, lvl.c, a + .1, .04);
+            if (avoid(px, pz)) continue;
             ctx.add(geos[(i + 1) % 3], mats[(i + 1) % 4], px, top - .02, pz, parent).scale.set(pebble * 1.3, pebble * .7, pebble);
         }
     }

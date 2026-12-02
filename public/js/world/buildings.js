@@ -189,9 +189,12 @@ export function mailbox(ctx, parent, x, y, z, ry = 0) {
     parent.add(m);
     const brass = ctx.flat('#b8913d', { metalness: .4, roughness: .45 });
     ctx.add(new THREE.BoxGeometry(.08, .7, .08), ctx.flat('#7a5236'), 0, .35, 0, m);
-    ctx.add(new THREE.BoxGeometry(.4, .26, .26), brass, 0, .82, 0, m);
-    ctx.add(new THREE.CylinderGeometry(.13, .13, .4, 12, 1, false, 0, Math.PI), brass, 0, .95, 0, m).rotation.z = Math.PI / 2;
-    m.userData.flag = ctx.add(new THREE.BoxGeometry(.03, .18, .08), ctx.flat('#c0392b'), .22, .95, .06, m);
+    ctx.add(new THREE.BoxGeometry(.26, .26, .4), brass, 0, .82, 0, m);
+    ctx.add(new THREE.CylinderGeometry(.13, .13, .4, 12, 1, false, Math.PI / 2, Math.PI), brass, 0, .95, 0, m).rotation.x = Math.PI / 2;
+    ctx.add(new THREE.BoxGeometry(.2, .18, .02), ctx.flat('#2b1d14'), 0, .82, .205, m);
+    ctx.add(new THREE.BoxGeometry(.24, .02, .1), brass, 0, .7, .25, m);
+    ctx.add(new THREE.BoxGeometry(.12, .01, .14), ctx.flat('#fbf2dc'), 0, .72, .27, m);
+    m.userData.flag = ctx.add(new THREE.BoxGeometry(.03, .05, .2).translate(0, 0, .1), ctx.flat('#c0392b'), .15, .9, -.05, m);
     return m;
 }
 
