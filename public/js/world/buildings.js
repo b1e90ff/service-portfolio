@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash } from './engine.js';
 import { rockKit } from './nature.js';
 
@@ -47,26 +48,66 @@ function smoke(ctx, parent, x, y, z) {
     }));
 }
 
+const MAST_HEIGHT = 2.4;
+const MAST_LEVELS = [.12, .62, 1.1, 1.56, 2, MAST_HEIGHT];
+const DISH_HEIGHT = 2.1;
+const MAST_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+const mastCorner = (y, i) => {
+    const half = .24 - .16 * y / MAST_HEIGHT;
+    const [sx, sz] = MAST_CORNERS[i % 4];
+    return new THREE.Vector3(sx * half, y, sz * half);
+};
+
+function mastStruts() {
+    const legs = MAST_CORNERS.map((_, i) => [mastCorner(MAST_LEVELS[0], i), mastCorner(MAST_HEIGHT, i), .045]);
+    const braces = MAST_LEVELS.flatMap((y, level) => MAST_CORNERS.flatMap((_, i) => {
+        const above = MAST_LEVELS[level + 1];
+        if (above === undefined) return [];
+        return [
+            [mastCorner(y, i), mastCorner(y, i + 1), .03],
+            [mastCorner(y, i + level % 2), mastCorner(above, i + 1 - level % 2), .022],
+        ];
+    }));
+    const mount = [mastCorner(DISH_HEIGHT, 2), mastCorner(DISH_HEIGHT, 3), .05];
+    return [...legs, ...braces, mount];
+}
+
+function strut([from, to, width]) {
+    const along = to.clone().sub(from);
+    const length = along.length();
+    return new THREE.BoxGeometry(width, length, width).applyMatrix4(new THREE.Matrix4().compose(
+        from.clone().add(to).multiplyScalar(.5),
+        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize()),
+        new THREE.Vector3(1, 1, 1),
+    ));
+}
+
+function dish(ctx, parent) {
+    const d = new THREE.Group();
+    d.position.set(0, DISH_HEIGHT, mastCorner(DISH_HEIGHT, 2).z);
+    d.rotation.x = 1.3;
+    parent.add(d);
+    const profile = Array.from({ length: 7 }, (_, i) => new THREE.Vector2(i * .05, (i * .05) ** 2 * 1.5));
+    const steel = ctx.flat('#6d6a70');
+    ctx.add(new THREE.CylinderGeometry(.035, .035, .18, 6), steel, 0, .08, 0, d);
+    const bowl = ctx.add(new THREE.LatheGeometry(profile, 16), ctx.flat('#d9d6d0', { side: THREE.DoubleSide }), 0, .16, 0, d);
+    bowl.receiveShadow = false;
+    ctx.add(new THREE.CylinderGeometry(.018, .018, .2, 6), steel, 0, .26, 0, d);
+    ctx.add(new THREE.SphereGeometry(.05, 10, 8), steel, 0, .37, 0, d);
+}
+
 export function mast(ctx, parent, x, y, z) {
     const m = new THREE.Group();
     m.position.set(x, y, z);
     parent.add(m);
     const steel = ctx.flat('#8a8f9c');
     ctx.add(new THREE.BoxGeometry(.7, .12, .7), ctx.flat('#6d6a70'), 0, .06, 0, m);
-    for (const [lx, lz] of [[-.22, -.22], [.22, -.22], [.22, .22], [-.22, .22]]) {
-        const leg = ctx.add(new THREE.CylinderGeometry(.025, .03, 2.6, 5), steel, lx * .55, 1.35, lz * .55, m);
-        leg.rotation.z = -lx * .12;
-        leg.rotation.x = lz * .12;
-    }
-    for (let i = 0; i < 6; i++) {
-        const yy = .35 + i * .38;
-        const w = .44 - i * .045;
-        for (const b of [w / 2, -w / 2]) ctx.add(new THREE.BoxGeometry(w, .025, .025), steel, 0, yy, b, m);
-        for (const a of [w / 2, -w / 2]) ctx.add(new THREE.BoxGeometry(.025, .025, w), steel, a, yy, 0, m);
-    }
-    ctx.blinkers.push({ m: ctx.add(new THREE.SphereGeometry(.07, 8, 6), ctx.emissive('#ff4a3a', 2.5), 0, 2.72, 0, m), rate: .0035, ph: 0 });
-    const dish = ctx.add(new THREE.SphereGeometry(.34, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2.6), ctx.flat('#d9d6d0', { side: THREE.DoubleSide }), .12, 1.7, .28, m);
-    dish.rotation.set(-1.2, .5, 0);
+    ctx.add(mergeGeometries(mastStruts().map(strut)), steel, 0, 0, 0, m);
+    ctx.add(new THREE.BoxGeometry(.22, .04, .22), steel, 0, MAST_HEIGHT, 0, m);
+    ctx.add(new THREE.CylinderGeometry(.015, .02, .3, 5), steel, 0, MAST_HEIGHT + .15, 0, m);
+    ctx.blinkers.push({ m: ctx.add(new THREE.SphereGeometry(.07, 8, 6), ctx.emissive('#ff4a3a', 2.5), 0, MAST_HEIGHT + .34, 0, m), rate: .0035, ph: 0 });
+    dish(ctx, m);
     return m;
 }
 
