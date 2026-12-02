@@ -30,7 +30,7 @@ pub fn basecamp_body(locale: &str, m: &Messages) -> Markup {
     let content = html! {
         (world::profile(m, &m.hero.description))
         ul class="facts" {
-            @if let Some(current) = m.experience.items.first() {
+            @if let Some(current) = m.experience.newest_first().first() {
                 li {
                     a href=(m.hero.current_employer_url) target="_blank" rel="noopener noreferrer" {
                         span { (m.hero.currently_at) }
@@ -102,4 +102,16 @@ pub fn basecamp_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> V
             ],
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn current_employer_is_the_newest_station() {
+        let m = crate::fixtures::messages("en-US");
+        let html = basecamp_body("en-US", &m).into_string();
+        assert!(html.contains("<b>Gamma Ltd</b>"));
+    }
 }

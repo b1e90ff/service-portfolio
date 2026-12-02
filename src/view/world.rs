@@ -158,12 +158,11 @@ pub fn profile(m: &Messages, lead: &str) -> Markup {
 pub fn signposts(m: &Messages) -> String {
     let labels: Vec<String> = m
         .experience
-        .items
-        .iter()
+        .newest_first()
+        .into_iter()
         .map(|item| {
-            let year = item.period.get(..4).unwrap_or(&item.period);
             let company = item.company.split_whitespace().next().unwrap_or_default();
-            format!("{year} {company}")
+            format!("{} {company}", item.start)
         })
         .collect();
     serde_json::to_string(&labels).unwrap_or_else(|_| "[]".into())
@@ -202,11 +201,10 @@ mod tests {
     }
 
     #[test]
-    fn signposts_pair_start_year_with_company() {
-        let m = messages();
+    fn signposts_pair_start_year_with_company_newest_first() {
+        let m = crate::fixtures::messages("de-DE");
         let labels: Vec<String> = serde_json::from_str(&signposts(&m)).unwrap();
-        assert_eq!(labels.len(), m.experience.items.len());
-        assert_eq!(labels[0], "2023 Eventfrog");
+        assert_eq!(labels, ["2022 Gamma", "2018 Beta", "2014 Alpha"]);
     }
 
     #[test]

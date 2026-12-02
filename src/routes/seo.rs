@@ -58,7 +58,7 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
                 None,
             );
         }
-        for project in &m.projects.items {
+        for project in m.projects.newest_first() {
             let path = format!("/projects/{}", project.id);
             let image = if project.image.starts_with("http") {
                 project.image.clone()
@@ -293,6 +293,21 @@ mod tests {
         assert!(today.iter().any(|lastmod| body.contains(lastmod)));
         assert!(body.contains("<image:image>"));
         assert!(body.contains("xmlns:image="));
+    }
+
+    #[tokio::test]
+    async fn sitemap_lists_projects_newest_first() {
+        let (_, body, _) = body_of(router(crate::fixtures::state()), "/sitemap.xml").await;
+        let positions: Vec<usize> = ["fx-new-a", "fx-new-b", "fx-mid", "fx-old"]
+            .iter()
+            .map(|id| {
+                body.find(&format!(
+                    "<loc>https://example.test/en-US/projects/{id}</loc>"
+                ))
+                .unwrap()
+            })
+            .collect();
+        assert!(positions.windows(2).all(|w| w[0] < w[1]));
     }
 
     #[tokio::test]

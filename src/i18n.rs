@@ -218,6 +218,7 @@ pub struct Experience {
 pub struct ExperienceItem {
     pub title: String,
     pub company: String,
+    pub start: String,
     pub period: String,
     pub description: String,
 }
@@ -567,7 +568,18 @@ mod tests {
             .iter()
             .map(|m| m.projects.items.iter().map(project_key).collect())
             .collect();
+        let starts: Vec<Vec<&str>> = all
+            .iter()
+            .map(|m| {
+                m.experience
+                    .items
+                    .iter()
+                    .map(|s| s.start.as_str())
+                    .collect()
+            })
+            .collect();
         assert!(projects.windows(2).all(|w| w[0] == w[1]));
+        assert!(starts.windows(2).all(|w| w[0] == w[1]));
     }
 
     #[test]
@@ -596,6 +608,11 @@ mod tests {
                 assert_eq!(date.to_string(), p.date, "{}", p.id);
                 let file = Path::new("public").join(p.image.trim_start_matches('/'));
                 assert!(file.is_file(), "{}", file.display());
+            }
+            assert!(!m.experience.items.is_empty());
+            for s in &m.experience.items {
+                assert!(s.start.len() == 4 && s.start.bytes().all(|b| b.is_ascii_digit()));
+                assert!(s.period.starts_with(&s.start), "{}", s.company);
             }
         }
     }

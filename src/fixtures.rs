@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum_client_ip::ClientIpSource;
 
 use crate::config::Settings;
-use crate::i18n::{I18N_DIR, I18n, Messages, ProjectItem};
+use crate::i18n::{ExperienceItem, I18N_DIR, I18n, Messages, ProjectItem};
 use crate::state::AppState;
 
 const LOCALES: [&str; 2] = ["en-US", "de-DE"];
@@ -27,6 +27,16 @@ fn project(id: &str, date: &str, code_url: Option<&str>) -> ProjectItem {
     }
 }
 
+fn station(company: &str, start: &str, period: &str) -> ExperienceItem {
+    ExperienceItem {
+        title: "Engineer".into(),
+        company: company.into(),
+        start: start.into(),
+        period: period.into(),
+        description: "Work".into(),
+    }
+}
+
 pub fn messages(locale: &str) -> Messages {
     let raw = fs::read_to_string(Path::new(I18N_DIR).join(format!("{locale}.json"))).unwrap();
     let mut messages: Messages = serde_json::from_str(&raw).unwrap();
@@ -36,6 +46,11 @@ pub fn messages(locale: &str) -> Messages {
         project("fx-new-a", "2026-01-10", code),
         project("fx-old", "2020-03-03", None),
         project("fx-new-b", "2026-01-10", code),
+    ];
+    messages.experience.items = vec![
+        station("Beta Corp", "2018", "2018 - 2020"),
+        station("Gamma Ltd", "2022", "2022 - Present"),
+        station("Alpha GmbH", "2014", "2014 - 2017"),
     ];
     messages
 }

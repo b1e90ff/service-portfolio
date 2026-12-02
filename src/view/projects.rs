@@ -19,8 +19,6 @@ pub fn detail_body(locale: &str, m: &Messages, project: &ProjectItem) -> Markup 
 }
 
 fn panel(locale: &str, m: &Messages, behind_modal: bool) -> Markup {
-    let mut ordered: Vec<&ProjectItem> = m.projects.items.iter().collect();
-    ordered.sort_by(|a, b| b.date.cmp(&a.date));
     let head = PanelHead {
         id: Island::Projects.key(),
         eyebrow: Island::Projects.label(m),
@@ -30,7 +28,7 @@ fn panel(locale: &str, m: &Messages, behind_modal: bool) -> Markup {
     let content = html! {
         p class="lead" { (m.projects.description) }
         ul class="projects" {
-            @for project in ordered {
+            @for project in m.projects.newest_first() {
                 li { (project_card(locale, m, project)) }
             }
         }
@@ -47,7 +45,7 @@ pub fn list_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<V
         "@type": "ItemList",
         "@id": format!("{list_url}#projects"),
         "name": m.projects.title,
-        "itemListElement": m.projects.items.iter().enumerate().map(|(i, p)| {
+        "itemListElement": m.projects.newest_first().into_iter().enumerate().map(|(i, p)| {
             json!({
                 "@type": "ListItem",
                 "position": i + 1,
@@ -227,6 +225,31 @@ mod tests {
             .find(|v| v["@type"] == "ItemList")
             .expect("ItemList present");
         assert!(!list["itemListElement"].as_array().unwrap().is_empty());
+    }
+
+    fn ids_in_order(haystack: &str, needle_prefix: &str, ids: &[&str]) -> bool {
+        let positions: Vec<usize> = ids
+            .iter()
+            .map(|id| haystack.find(&format!("{needle_prefix}{id}\"")).unwrap())
+            .collect();
+        positions.windows(2).all(|w| w[0] < w[1])
+    }
+
+    #[test]
+    fn panel_and_item_list_order_projects_newest_first() {
+        let state = crate::fixtures::state();
+        let m = crate::fixtures::messages("en-US");
+        let expected = ["fx-new-a", "fx-new-b", "fx-mid", "fx-old"];
+        let html = list_body("en-US", &m).into_string();
+        assert!(ids_in_order(&html, "href=\"/en-US/projects/", &expected));
+        let schemas = list_extra_schemas(&state, "en-US", &m);
+        let list = schemas.iter().find(|v| v["@type"] == "ItemList").unwrap();
+        let json = list["itemListElement"].to_string();
+        assert!(ids_in_order(
+            &json,
+            "https://example.test/en-US/projects/",
+            &expected
+        ));
     }
 
     #[test]
