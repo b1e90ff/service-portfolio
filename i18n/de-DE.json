@@ -2,7 +2,7 @@
   "metadata": {
     "title": "",
     "titleTemplate": "%s | Niklas Tat",
-    "description": "Niklas Tat – Backend & Platform Engineer aus der Schweiz. Backend-Services, Kubernetes, CI/CD, Cloud und Security.",
+    "description": "Niklas Tat – Senior Backend & Platform Engineer aus der Schweiz. Backend-Services, Kubernetes, CI/CD, Cloud und Security.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
@@ -30,7 +30,7 @@
     "aboutTitle": "Über mich",
     "avatar": {
       "image": "/images/about/niklas_tat.webp",
-      "alt": "Niklas Tat – Backend & Platform Engineer"
+      "alt": "Niklas Tat – Senior Backend & Platform Engineer"
     },
     "bio": {
       "title": "Niklas Tat",
@@ -39,7 +39,8 @@
         "Security by Design – von der Architektur bis zur Pipeline",
         "Pragmatisch und analytisch: erst verstehen, dann bauen",
         "Automatisierung statt Handarbeit – wiederkehrende Abläufe landen im Code",
-        "Eingespielt in verteilten Teams und produktiver Remote-Arbeit"
+        "Eingespielt in verteilten Teams und produktiver Remote-Arbeit",
+        "Eigene Entwicklungsarbeit, mit KI-Agenten als zusätzlichem Werkzeug"
       ]
     },
     "approach": {
@@ -61,19 +62,21 @@
     "title": "Tech-Stack",
     "categories": [
       { "name": "Sprachen", "skills": ["Java", "Rust", "Python", "JavaScript"] },
-      { "name": "Frameworks & Testing", "skills": ["Spring Boot", "Spring", "Hibernate", "Flyway", "Axum", "Node.js", "Angular", "OpenAPI", "JUnit", "Mockito", "Playwright"] },
-      { "name": "Plattform & CI/CD", "skills": ["Kubernetes", "Helm", "Docker", "Istio", "GitHub Actions", "GitLab CI/CD", "Jenkins", "Ansible", "Terraform", "Bash", "Gradle", "Maven", "SonarQube", "Git"] },
-      { "name": "Cloud & Infrastruktur", "skills": ["AWS", "Hetzner", "Cloudflare", "DigitalOcean", "Proxmox", "Rancher", "Nginx", "HAProxy", "pfSense", "Tomcat"] },
+      { "name": "Frameworks & Testing", "skills": ["Spring Boot", "Spring", "Quarkus", "Hibernate", "jOOQ", "Flyway", "Axum", "Node.js", "Angular", "OpenAPI", "JUnit", "Mockito", "Testcontainers", "Playwright", "Gatling"] },
+      { "name": "Plattform & CI/CD", "skills": ["Kubernetes", "Helm", "Docker", "Istio", "Gateway API", "GitOps", "Flux", "GitHub Actions", "GitLab CI/CD", "Jenkins", "Ansible", "Terraform", "Bash", "Gradle", "Maven", "SonarQube", "Renovate", "Git"] },
+      { "name": "Cloud & Infrastruktur", "skills": ["AWS", "Hetzner", "Cloudflare", "DigitalOcean", "Linux", "Proxmox", "Rancher", "Nginx", "HAProxy", "pfSense", "Tomcat", "Microsoft 365"] },
       { "name": "Google Cloud", "skills": ["GKE", "Compute Engine", "Cloud Run", "Cloud Functions", "Cloud Load Balancing", "Cloud Armor", "Cloud CDN", "Cloud DNS", "Cloud NAT", "VPC", "Private Service Connect", "IAM", "Workload Identity Federation", "Secret Manager", "Cloud KMS", "Certificate Manager", "Security Command Center", "Cloud SQL", "Memorystore", "Cloud Storage", "BigQuery", "Artifact Registry", "Cloud Monitoring", "Cloud Logging", "Cloud Trace", "Error Reporting", "Config Connector", "Deployment Manager"] },
       { "name": "Daten & Messaging", "skills": ["SQL", "PostgreSQL", "MariaDB", "MySQL", "MongoDB", "Redis", "Kafka", "RabbitMQ", "Solr", "InfluxDB", "SQLite"] },
-      { "name": "Observability", "skills": ["Prometheus", "Grafana", "OpenTelemetry"] }
+      { "name": "Observability", "skills": ["Prometheus", "Grafana", "OpenTelemetry", "Incident Response", "On-Call"] },
+      { "name": "Security", "skills": ["Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply-Chain-Security", "DDoS-Abwehr", "WAF", "Härtung"] },
+      { "name": "KI-Werkzeuge", "skills": ["Claude Code", "MCP", "KI-Agenten"] }
     ],
     "more": "…und vieles mehr – die Liste wächst mit jedem Projekt."
   },
   "experience": {
     "title": "Erfahrung",
     "items": [
-      { "title": "Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Heute", "description": "Entwicklung von Backend-Services und schrittweise Ablösung des Monolithen durch Microservices. Aufbau und Betrieb der Plattform mit CI/CD, Kubernetes, Monitoring, Logging und Alerting. Verantwortung für IT-Infrastruktur, Security und Compliance." },
+      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Heute", "description": "Architektur und Entwicklung von Backend-Services in Java mit Spring und Quarkus, schrittweise Ablösung des Monolithen durch Microservices. Aufbau und Betrieb der Plattform auf eigenen Servern, Google Cloud und Kubernetes: CI/CD mit GitHub Actions, Build- und Release-Automatisierung, Lasttests, Logging, Monitoring, Alerting, On-Call und Störungsbehebung, MySQL und Solr samt Migrationen, Kostenoptimierung. Verantwortung für Security und Compliance: Abwehr von DDoS und anderen Angriffen, Härtung von Infrastruktur und Pipelines, Identitäten und Zugriffe mit Google Cloud IAM und Entra ID. Dazu die gesamte IT-Infrastruktur mit Microsoft 365 und den Arbeitsplätzen der Mitarbeitenden." },
       { "title": "Gesellschafter, Backend-Entwickler & DevOps", "company": "ByteStudio UG", "period": "2017 - 2022", "description": "Als Gesellschafter: Architektur und Entwicklung von Infrastruktur, Microservices sowie Desktop- und Web-Anwendungen. Prozess- und Testautomatisierung, Betrieb und Projektplanung." },
       { "title": "Backend-Entwickler", "company": "Freelancer", "period": "2015 - 2022", "description": "Konzeption und Entwicklung von Backend-Anwendungen und Infrastruktur für verschiedene Kunden – inklusive Automatisierung, Wartung und Betrieb." }
     ],
@@ -95,7 +98,7 @@
       { "id": "teamspeak-bot", "title": "Teamspeak Bot", "description": "Verwaltungsbot für TeamSpeak-Server: schützt definierte Gruppen, erstellt Support-Channels automatisch und bringt weitere Admin-Tools mit.", "extendedDescription": "Java-basierter Verwaltungsbot mit modularem Aufbau. Funktionen unter anderem: Schutz definierter Gruppen vor unautorisierten Zugriffen, Support-Channel-Manager mit dynamischer Erstellung temporärer Channels für Anfragen, automatische Cleanup-Routinen sowie weitere Admin-Tools. Läuft als Service auf dem TeamSpeak-Host und kommuniziert über die Server-Query-API.", "technologies": ["Java", "Gradle"], "image": "/images/projects/teamspeak-bot.webp", "codeUrl": "https://github.com/b1e90ff/service-teamspeak-bot", "statusLabel": "Abgeschlossen", "date": "2022-09-28" },
       { "id": "vogeez-authorization-service", "title": "Vogeez Authorization Service", "description": "OAuth2-Autorisierungsdienst für die Registrierung und Authentifizierung von Benutzern.", "extendedDescription": "Auf Spring Boot aufgebauter OAuth2-Server (Authorization Code & Client Credentials Flow). Persistenz mit PostgreSQL und Hibernate, Containerisierung via Docker, Deployment auf Kubernetes über Helm. Stellt Endpunkte für User-Registrierung, Login, Token-Issuing und Token-Validation bereit. Schema-Updates über Hibernate-Migrationen, Testabdeckung mit JUnit und Mockito.", "technologies": ["Java", "Spring Boot", "Kubernetes", "Gradle", "Docker", "PostgreSQL", "Hibernate"], "image": "/images/projects/vogeez-authorization-service.webp", "codeUrl": "https://github.com/b1e90ff/service-vogeez-authorization", "statusLabel": "Abgeschlossen", "date": "2022-10-18" },
       { "id": "stratospheric-balloon", "title": "Stratosphärenballon", "description": "Team-Projekt: Eine selbstgebaute Sonde stieg am Wetterballon bis in die obere Stratosphäre und lieferte Aufnahmen der Erdkrümmung.", "extendedDescription": "Im Team haben wir eine selbst entwickelte Sonde via Wetterballon in die Stratosphäre geschickt, um Videoaufnahmen und Messdaten zu sammeln. Frühere Startversuche schärften unser Verständnis von Materialbelastbarkeit und Systemzuverlässigkeit. Der finale Start war erfolgreich: Der Ballon erreichte die obere Stratosphäre, die Sonde lieferte Aufnahmen von Erdkrümmung und Weltall. Nach abenteuerlicher Landung konnten wir Sonde und Daten vollständig bergen. Eine prägende Erfahrung in angewandter Technik, Projektplanung und Resilienz.", "technologies": [], "image": "/images/projects/stratospheric-balloon.webp", "statusLabel": "Abgeschlossen", "date": "2017-06-26" },
-      { "id": "portfolio", "title": "Persönliches Portfolio", "description": "Mein persönliches Portfolio – server-side gerendert in Rust und gleichzeitig Spielwiese für neue Ideen.", "extendedDescription": "Dieses Portfolio ist eine server-side gerenderte Rust-Anwendung auf Basis von Axum und Maud mit typisiertem JSON-Übersetzungskatalog, dynamisch generierten OpenGraph-Karten und einem gehärteten Multi-Stage-Docker-Image. Es wird als Helm-Chart veröffentlicht, dessen Version per semantic-release im Gleichschritt mit dem Binary läuft. Die Oberfläche ist ein Archipel schwebender Low-Poly-Inseln, gerendert mit three.js und CC0-Modellen von Kenney – mit Kamerafahrten, umschaltbaren Stimmungen und zwei spielenden Hunden.", "technologies": ["Rust", "Axum", "Maud", "Tailwind CSS", "Tokio", "Lettre", "Docker", "Helm"], "image": "/images/projects/portfolio.webp", "statusLabel": "Abgeschlossen", "date": "2025-06-01" },
+      { "id": "portfolio", "title": "Persönliches Portfolio", "description": "Mein persönliches Portfolio – server-side gerendert in Rust und gleichzeitig Spielwiese für neue Ideen.", "extendedDescription": "Dieses Portfolio ist eine server-side gerenderte Rust-Anwendung auf Basis von Axum und Maud mit typisiertem JSON-Übersetzungskatalog, dynamisch generierten OpenGraph-Karten und einem gehärteten Multi-Stage-Docker-Image. Es wird als Helm-Chart veröffentlicht, dessen Version per semantic-release im Gleichschritt mit dem Binary läuft. Die Oberfläche ist ein Archipel schwebender Low-Poly-Inseln, gerendert mit three.js und CC0-Modellen von Kenney – mit Kamerafahrten, umschaltbaren Stimmungen und zwei spielenden Hunden.", "technologies": ["Rust", "Axum", "Maud", "Tailwind CSS", "Tokio", "Lettre", "Docker", "Helm"], "image": "/images/projects/portfolio.webp", "codeUrl": "https://github.com/b1e90ff/service-portfolio", "statusLabel": "Abgeschlossen", "date": "2025-06-01" },
       { "id": "helm-repository", "title": "Helm Repository", "description": "Helm-Chart-Monorepo für Kubernetes-Infrastruktur und -Services.", "extendedDescription": "Zentralisierter Monorepo für Helm Charts, der Infrastruktur-Komponenten und produktive Services bündelt. Charts werden über GitHub-Actions-Pipelines gelintet, scangeprüft und in eine OCI-Registry publiziert. Vereinfacht das Lifecycle-Management von Kubernetes-Deployments durch konsistente Versionierung, einheitliche Templates und automatisierte Veröffentlichung. Dient als Single-Source-of-Truth für alle eigenen Cluster-Workloads.", "technologies": ["Helm", "Kubernetes", "OCI Registry", "GitHub Actions", "YAML"], "image": "/images/projects/helm-repository.webp", "codeUrl": "https://github.com/b1e90ff/lib-helm-charts", "statusLabel": "Abgeschlossen", "date": "2025-10-18" },
       { "id": "action-semantic-release", "title": "Semantic Release Action", "description": "Composite GitHub Action für automatisiertes Versions-Management und Release-Veröffentlichung mit Conventional Commits.", "extendedDescription": "Composite GitHub Action, die Conventional Commits parst, automatisch SemVer-Versionen berechnet, Changelogs generiert und GitHub-Releases erstellt. Beinhaltet feinjustierte Logik für Major-/Minor-/Patch-Bumps inklusive [skip ci]-Handling, optionalem Branch-Schutz und konfigurierbaren Scopes. Wird als zentraler Release-Mechanismus über mehrere produktive Repositories hinweg eingesetzt und ersetzt schwergewichtige Node-basierte Lösungen durch eine schlanke, transparente Bash-/JS-Implementierung.", "technologies": ["GitHub Actions", "Bash", "Node.js", "Conventional Commits", "SemVer"], "image": "/images/projects/action-semantic-release.webp", "codeUrl": "https://github.com/b1e90ff/action-semantic-release", "statusLabel": "Abgeschlossen", "date": "2026-04-05" },
       { "id": "action-helm-chart", "title": "Helm Chart Action", "description": "Composite GitHub Action für den Helm-Chart-Lifecycle — Scanning, Linting und OCI-Registry-Publishing.", "extendedDescription": "GitHub Action, die den vollständigen Lifecycle von Helm Charts in CI orchestriert: statisches Linting (helm lint, kubeval), Vulnerability-Scanning, Versions-Bump, Packaging und Push in eine OCI-Registry. Ermöglicht eine einheitliche, deklarative Chart-Veröffentlichung über alle Repositories hinweg und macht Chart-Pipelines zu einem Einzeiler in Workflow-Files. Eingebettet in das eigene Helm-Repository und mehrere Service-Pipelines.", "technologies": ["GitHub Actions", "Helm", "Kubernetes", "OCI Registry", "Bash"], "image": "/images/projects/action-helm-chart.webp", "codeUrl": "https://github.com/b1e90ff/action-helm-chart", "statusLabel": "Abgeschlossen", "date": "2026-04-05" }
@@ -151,8 +154,8 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Backend & Platform Engineer", "description": "Backend & Platform Engineer aus der Schweiz. Ich entwickle Backend-Services, löse Monolithen in Microservices auf und baue die Plattform dahinter – CI/CD, Kubernetes, Cloud, Monitoring und Security.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
-    "website": { "name": "Niklas Tat | Backend & Platform Engineer", "description": "Projekte, Erfahrung und Kontakt – Backend, Plattform, Cloud und DevOps." },
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Senior Backend & Platform Engineer aus der Schweiz. Ich entwickle Backend-Services, löse Monolithen in Microservices auf und baue die Plattform dahinter – CI/CD, Kubernetes, Cloud, Monitoring und Security.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
+    "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projekte, Erfahrung und Kontakt – Backend, Plattform, Cloud und DevOps." },
     "portfolio": { "name": "Portfolio | Backend & Platform Engineering", "description": "Eine kuratierte Sammlung von Projekten, die meine Kompetenzen demonstrieren: Von der Modernisierung monolithischer Anwendungen zu Microservices, über den Aufbau skalierbarer API-Plattformen, bis hin zur Implementierung von End-to-End-Automatisierungs- und Observability-Lösungen.", "dateCreated": "2025-06-10", "genre": "Technisches Portfolio", "about": ["Backend-Entwicklung", "Platform Engineering", "DevOps", "Systemarchitektur", "Microservices & API-Design", "Cloud-Architektur", "CI/CD-Automatisierung", "Kubernetes & Docker", "Observability", "Security by Design"] }
   },
   "notfound": {
