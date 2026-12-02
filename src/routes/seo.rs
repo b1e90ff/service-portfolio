@@ -4,6 +4,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use jiff::Timestamp;
 use serde_json::json;
 
 use crate::locale::LocaleCtx;
@@ -24,7 +25,7 @@ const STATIC_PATHS: &[(&str, &str, &str)] = &[
 
 fn site_lastmod() -> &'static str {
     static V: OnceLock<String> = OnceLock::new();
-    V.get_or_init(|| chrono::Utc::now().format("%Y-%m-%d").to_string())
+    V.get_or_init(|| Timestamp::now().strftime("%Y-%m-%d").to_string())
 }
 
 pub async fn sitemap(State(state): State<AppState>) -> Response {
@@ -237,6 +238,7 @@ mod tests {
     use axum::http::{Request, StatusCode};
     use axum_client_ip::ClientIpSource;
     use http_body_util::BodyExt;
+    use jiff::Timestamp;
     use tower::ServiceExt;
 
     fn app() -> axum::Router {
@@ -269,6 +271,7 @@ mod tests {
 
     #[tokio::test]
     async fn sitemap_lists_every_locale_and_every_static_path() {
+        let before = Timestamp::now();
         let (status, body, h) = body_of(app(), "/sitemap.xml").await;
         assert_eq!(status, StatusCode::OK);
         assert!(
@@ -298,7 +301,9 @@ mod tests {
         assert!(body.contains("/projects/eventfrog"));
         assert!(body.contains(r#"hreflang="de-DE""#));
         assert!(body.contains(r#"hreflang="x-default""#));
-        assert!(body.contains("<lastmod>"));
+        let today = [before, Timestamp::now()]
+            .map(|t| format!("<lastmod>{}</lastmod>", t.strftime("%Y-%m-%d")));
+        assert!(today.iter().any(|lastmod| body.contains(lastmod)));
         assert!(body.contains("<image:image>"));
         assert!(body.contains("xmlns:image="));
     }
