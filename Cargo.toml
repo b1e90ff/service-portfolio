@@ -65,7 +65,7 @@ validator = { version = "0.21", features = ["derive"] }
 governor  = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
 
 maud   = { version = "0.27", features = ["axum"] }
-chrono = { version = "0.4", features = ["clock", "serde"], default-features = false }
+jiff   = { version = "1", default-features = false, features = ["std"] }
 url    = "2"
 
 resvg = { version = "0.48", default-features = false, features = ["text", "raster-images"] }

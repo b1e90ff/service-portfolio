@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use maud::{Markup, PreEscaped, html};
 
 use crate::i18n::{IslandCopy, Messages};
@@ -133,7 +133,7 @@ pub fn panel(locale: &str, m: &Messages, head: PanelHead<'_>, content: Markup) -
 }
 
 pub fn footer(locale: &str, m: &Messages) -> Markup {
-    let year = Utc::now().format("%Y").to_string();
+    let year = Timestamp::now().strftime("%Y").to_string();
     html! {
         footer class="site-foot" {
             nav class="site-foot-links" {
@@ -181,6 +181,14 @@ mod tests {
         I18n::load(&["de-DE".to_string()], "de-DE")
             .unwrap()
             .get("de-DE")
+    }
+
+    #[test]
+    fn footer_shows_the_current_year() {
+        let before = Timestamp::now();
+        let html = footer("de-DE", &messages()).into_string();
+        let years = [before, Timestamp::now()].map(|t| format!("© {} ", t.strftime("%Y")));
+        assert!(years.iter().any(|year| html.contains(year)), "{html}");
     }
 
     #[test]
