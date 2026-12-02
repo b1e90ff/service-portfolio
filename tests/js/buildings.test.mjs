@@ -3,20 +3,10 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 
 import { mast } from '../../public/js/world/buildings.js';
+import { ctxStub } from './ctx.mjs';
 
 function build() {
-    const ctx = {
-        blinkers: [],
-        flat: (color, o = {}) => new THREE.MeshStandardMaterial({ color, ...o }),
-        emissive: (color) => new THREE.MeshStandardMaterial({ color }),
-        add: (geo, mat, x, y, z, parent) => {
-            const mesh = new THREE.Mesh(geo, mat);
-            mesh.position.set(x, y, z);
-            mesh.castShadow = mesh.receiveShadow = true;
-            parent.add(mesh);
-            return mesh;
-        },
-    };
+    const ctx = ctxStub();
     const scene = new THREE.Group();
     const group = mast(ctx, scene, 0, 0, 0);
     scene.updateMatrixWorld(true);
