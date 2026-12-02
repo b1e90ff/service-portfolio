@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 
-import { mast } from '../../public/js/world/buildings.js';
+import { mailbox, mast } from '../../public/js/world/buildings.js';
 import { ctxStub } from './ctx.mjs';
 
 function build() {
@@ -140,4 +140,33 @@ test('the dish sits centred in front of the mast on its mount and opens away fro
     assert.ok(radiusAt(true) > radiusAt(false));
     assert.ok(boxOf(bowl).min.z > mount.start.z);
     assert.ok(boxOf(bowl).max.y < beacon.position.y && bowl.geometry.parameters.segments >= 12);
+});
+
+const MAILBOX = {
+    post: { x: [-.04, .04], y: [0, .7], z: [-.04, .04], color: '7a5236' },
+    body: { x: [-.13, .13], y: [.69, .95], z: [-.2, .2], color: 'b8913d' },
+    roof: { x: [-.13, .13], y: [.95, 1.08], z: [-.2, .2], color: 'b8913d' },
+    opening: { x: [-.1, .1], y: [.73, .91], z: [.195, .215], color: '2b1d14' },
+    shelf: { x: [-.12, .12], y: [.69, .71], z: [.2, .3], color: 'b8913d' },
+    letter: { x: [-.06, .06], y: [.715, .725], z: [.2, .34], color: 'fbf2dc' },
+    flag: { x: [.135, .165], y: [.875, .925], z: [-.05, .15], color: 'c0392b' },
+};
+
+function extent(part) {
+    const { min, max } = boxOf(part);
+    const span = (axis) => [min[axis], max[axis]].map((n) => +n.toFixed(4) + 0);
+    return { x: span('x'), y: span('y'), z: span('z'), color: part.material.color.getHexString() };
+}
+
+test('the mailbox opens towards +z with its ends closed and the flag on a long side', () => {
+    const m = mailbox(ctxStub(), new THREE.Group(), 0, 0, 0);
+    assert.deepEqual(m.children.map(extent), Object.values(MAILBOX));
+    const [, , roof, , , , flag] = m.children;
+    assert.equal(m.userData.flag, flag);
+    assert.deepEqual({ ...roof.geometry.parameters }, {
+        radiusTop: .13, radiusBottom: .13, height: .4, radialSegments: 12, heightSegments: 1,
+        openEnded: false, thetaStart: Math.PI / 2, thetaLength: Math.PI,
+    });
+    flag.rotation.x = -1.2;
+    assert.ok(boxOf(flag).max.y > MAILBOX.flag.y[1] + .1);
 });
