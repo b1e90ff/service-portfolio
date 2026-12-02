@@ -111,7 +111,7 @@ export function mini(ctx, o) {
     const blocked = (pad) => (x, z) => occ.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + pad);
     if (U) occ.push({ x: U.c.x, z: U.c.z, r: U.fn(0) });
     MOTIFS[o.motif](ctx, g, { y: L.top, yu: U?.top, level: L, labels: o.labels });
-    P.cliffRocks(ctx, g, L, L.top, L.top, 16);
+    P.cliffRocks(ctx, g, L, L.top, L.top, 16, null, blocked(0));
     if (U) {
         P.cliffRocks(ctx, g, U, U.top, U.top - L.top, 9, Math.PI / 2);
         P.tufts(ctx, g, U, 4, .3, (x, z) => clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r));
@@ -120,8 +120,8 @@ export function mini(ctx, o) {
     const backTrees = [3.5, 4.2, 4.9, 5.6, .15, 2.95];
     if (U && o.plateauTrees !== false) P.trees(ctx, g, U, backTrees.slice(0, 2), .15, .7);
     P.trees(ctx, g, L, U ? backTrees.slice(2) : backTrees, .32, .78, blocked(.3));
-    for (const [x, z, ry] of [[0, r * .8, .2], [.12, r * .55, -.4]]) {
-        if (!blocked(.05)(x, z)) ctx.place('nature/path_stone', x, L.top + .005, z, ry, .8, g);
+    for (const [x, z, ry] of g.userData.path ?? [[0, r * .8, .2], [.12, r * .55, -.4]]) {
+        ctx.place('nature/path_stone', x, L.top + .005, z, ry, .8, g);
     }
     bob(ctx, g, o.y, .0009, .12, hash(o.x, o.z, 1) * 6);
     return isl;
@@ -188,7 +188,9 @@ const MOTIFS = {
         const R = g.userData.reserve;
         g.userData.mailbox = P.mailbox(ctx, g, 0, y, .15, 0);
         R(0, .15, .3);
+        g.userData.path = [[-.62, 1.27, .2], [-.7, .67, -.4]];
         R(.55, 1.6, .5);
+        R(.55, .97, .25);
         P.pier(ctx, g, .55, y - .02, 1.1, 3);
         ctx.place('town/stall-bench', -.65, y, -.25, .3, 1, g);
         R(-.65, -.25, .45);
