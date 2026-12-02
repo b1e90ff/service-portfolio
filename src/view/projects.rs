@@ -208,26 +208,10 @@ pub fn find<'a>(m: &'a Messages, id: &str) -> Option<&'a ProjectItem> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::Settings;
-    use crate::i18n::I18n;
-    use axum_client_ip::ClientIpSource;
-
-    fn fixture_state() -> AppState {
-        let settings = Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        };
-        let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        AppState::new(settings, i18n)
-    }
 
     #[test]
     fn find_returns_known_project() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let m = state.i18n.get("en-US");
         assert!(find(&m, "eventfrog").is_some());
         assert!(find(&m, "does-not-exist").is_none());
@@ -235,7 +219,7 @@ mod tests {
 
     #[test]
     fn list_schema_emits_itemlist() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let m = state.i18n.get("en-US");
         let schemas = list_extra_schemas(&state, "en-US", &m);
         let list = schemas
@@ -246,10 +230,25 @@ mod tests {
     }
 
     #[test]
+    fn project_without_code_url_renders_no_code_link() {
+        let m = crate::fixtures::messages("en-US");
+        let p = find(&m, "fx-old").unwrap();
+        let html = detail_body("en-US", &m, p).into_string();
+        assert!(html.contains("modal-body"));
+        assert!(!html.contains(&m.projects.view_code));
+        let other = find(&m, "fx-mid").unwrap();
+        assert!(
+            detail_body("en-US", &m, other)
+                .into_string()
+                .contains(&m.projects.view_code)
+        );
+    }
+
+    #[test]
     fn detail_schema_has_creativework_with_image() {
-        let state = fixture_state();
+        let state = crate::fixtures::state();
         let m = state.i18n.get("en-US");
-        let p = find(&m, "helm-repository").unwrap();
+        let p = find(&m, "fx-mid").unwrap();
         let schemas = detail_extra_schemas(&state, "en-US", &m, p);
         let work = schemas
             .iter()

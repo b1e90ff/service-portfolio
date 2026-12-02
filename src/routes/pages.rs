@@ -1,12 +1,22 @@
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, Uri};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use maud::Markup;
 
 use crate::locale::LocaleCtx;
 use crate::state::AppState;
 use crate::view::world::Island;
 use crate::view::{self, Page, layout};
+
+pub(crate) const RENAMED_PROJECTS: &[(&str, &str)] = &[
+    ("helm-repository", "lib-helm-charts"),
+    (
+        "vogeez-authorization-service",
+        "service-vogeez-authorization",
+    ),
+    ("teamspeak-bot", "service-teamspeak-bot"),
+    ("portfolio", "service-portfolio"),
+];
 
 pub async fn home(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
     let m = ctx.messages.as_ref();
@@ -111,6 +121,9 @@ pub async fn project_detail(
     ctx: LocaleCtx,
     Path(id): Path<String>,
 ) -> Response {
+    if let Some((_, renamed)) = RENAMED_PROJECTS.iter().find(|(old, _)| *old == id) {
+        return Redirect::permanent(&format!("/{}/projects/{renamed}", ctx.locale)).into_response();
+    }
     let m = ctx.messages.as_ref();
     let path = format!("/projects/{id}");
     let Some(project) = view::projects::find(m, &id) else {
@@ -197,4 +210,24 @@ pub async fn fallback_not_found(State(state): State<AppState>, uri: Uri) -> Resp
         body,
     );
     (StatusCode::NOT_FOUND, layout(page)).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::RENAMED_PROJECTS;
+    use crate::i18n::I18n;
+
+    #[test]
+    fn redirects_lead_to_live_projects_and_shadow_none() {
+        let locales = ["en-US", "de-DE"].map(String::from);
+        let i18n = I18n::load(&locales, "en-US").unwrap();
+        for locale in &locales {
+            let m = i18n.get(locale);
+            let live = |id: &str| m.projects.items.iter().any(|p| p.id == id);
+            for (old, new) in RENAMED_PROJECTS {
+                assert!(live(new), "{new} in {locale}");
+                assert!(!live(old), "{old} in {locale}");
+            }
+        }
+    }
 }

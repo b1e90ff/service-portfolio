@@ -8,6 +8,8 @@ use tracing::info;
 mod app;
 mod config;
 mod email;
+#[cfg(test)]
+mod fixtures;
 mod i18n;
 mod keywords;
 mod locale;

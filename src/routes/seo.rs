@@ -231,27 +231,14 @@ pub async fn manifest(State(state): State<AppState>) -> Response {
 #[cfg(test)]
 mod tests {
     use crate::app::router;
-    use crate::config::Settings;
-    use crate::i18n::I18n;
-    use crate::state::AppState;
     use axum::body::Body;
     use axum::http::{Request, StatusCode};
-    use axum_client_ip::ClientIpSource;
     use http_body_util::BodyExt;
     use jiff::Timestamp;
     use tower::ServiceExt;
 
     fn app() -> axum::Router {
-        let settings = Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        };
-        let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        router(AppState::new(settings, i18n))
+        router(crate::fixtures::live_state())
     }
 
     async fn body_of(app: axum::Router, path: &str) -> (StatusCode, String, axum::http::HeaderMap) {

@@ -179,6 +179,7 @@ mod tests {
     use crate::config::Settings;
     use crate::i18n::I18n;
     use crate::rate_limit::RateLimitConfig;
+    use crate::routes::pages::RENAMED_PROJECTS;
     use crate::view::layout::{THREE_VENDOR, stylesheet_href};
     use axum::body::Body;
     use axum::extract::ConnectInfo;
@@ -196,16 +197,11 @@ mod tests {
 
     fn test_app_with(client_ip_source: ClientIpSource) -> Router {
         let settings = Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
             client_ip_source,
-            smtp: None,
+            ..crate::fixtures::settings()
         };
         let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        let state = AppState::new(settings, i18n);
-        router(state)
+        router(AppState::new(settings, i18n))
     }
 
     async fn get(app: Router, path: &str) -> (StatusCode, String) {
@@ -425,7 +421,7 @@ mod tests {
 
     #[tokio::test]
     async fn project_detail_opens_modal_over_project_list() {
-        let (status, body) = get(test_app(), "/en-US/projects/portfolio").await;
+        let (status, body) = get(router(crate::fixtures::state()), "/en-US/projects/fx-mid").await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains(r#"data-panel="projects""#));
         assert!(body.contains("data-modal"));
@@ -433,6 +429,52 @@ mod tests {
         assert!(body.contains(r#"<h2 id="panel-title">"#));
         assert!(body.contains(r#"<h1 id="modal-title""#));
         assert!(body.contains(r#"href="/en-US/projects" data-nav data-modal-close"#));
+    }
+
+    #[test]
+    fn renamed_projects_keep_old_and_new_ids() {
+        assert_eq!(
+            RENAMED_PROJECTS,
+            [
+                ("helm-repository", "lib-helm-charts"),
+                (
+                    "vogeez-authorization-service",
+                    "service-vogeez-authorization"
+                ),
+                ("teamspeak-bot", "service-teamspeak-bot"),
+                ("portfolio", "service-portfolio"),
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn renamed_projects_redirect_permanently_in_every_locale() {
+        for locale in ["en-US", "de-DE"] {
+            for (old, new) in RENAMED_PROJECTS {
+                for query in ["", "?ref=x"] {
+                    let res = test_app()
+                        .oneshot(
+                            Request::builder()
+                                .uri(format!("/{locale}/projects/{old}{query}"))
+                                .body(Body::empty())
+                                .unwrap(),
+                        )
+                        .await
+                        .unwrap();
+                    assert_eq!(res.status(), StatusCode::PERMANENT_REDIRECT, "{old}{query}");
+                    assert_eq!(
+                        res.headers()["location"],
+                        format!("/{locale}/projects/{new}").as_str()
+                    );
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn unknown_project_stays_not_found() {
+        let (status, _) = get(test_app(), "/en-US/projects/does-not-exist").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

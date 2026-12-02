@@ -471,7 +471,23 @@ pub struct IslandCopy {
 mod tests {
     use std::collections::HashSet;
 
+    use axum::http::Uri;
+    use jiff::civil::Date;
+
     use super::*;
+
+    impl I18n {
+        pub(crate) fn from_messages(
+            by_locale: HashMap<String, Arc<Messages>>,
+            default_locale: &str,
+        ) -> Self {
+            Self {
+                locales: by_locale.keys().cloned().collect(),
+                by_locale,
+                default_locale: default_locale.into(),
+            }
+        }
+    }
 
     #[test]
     fn loads_all_configured_locales() {
@@ -527,5 +543,68 @@ mod tests {
         assert!(!m.contact.form.send.is_empty());
         assert!(!m.privacy.sections.is_empty());
         assert!(!m.impressum.sections.is_empty());
+    }
+
+    fn load_both() -> Vec<Arc<Messages>> {
+        let locales = ["en-US", "de-DE"].map(String::from);
+        let i18n = I18n::load(&locales, "en-US").unwrap();
+        locales.iter().map(|l| i18n.get(l)).collect()
+    }
+
+    #[test]
+    fn catalogue_values_agree_across_locales() {
+        let all = load_both();
+        let project_key = |p: &ProjectItem| {
+            let urls = (&p.live_url, &p.code_url, &p.docs_url);
+            (
+                p.id.clone(),
+                p.date.clone(),
+                p.image.clone(),
+                format!("{urls:?}"),
+            )
+        };
+        let projects: Vec<Vec<_>> = all
+            .iter()
+            .map(|m| m.projects.items.iter().map(project_key).collect())
+            .collect();
+        assert!(projects.windows(2).all(|w| w[0] == w[1]));
+    }
+
+    #[test]
+    fn catalogue_values_are_well_formed() {
+        for m in load_both() {
+            let mut seen = HashSet::new();
+            for p in &m.projects.items {
+                assert!(!p.id.is_empty());
+                assert!(
+                    p.id.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+                    "{}",
+                    p.id
+                );
+                assert!(seen.insert(p.id.as_str()), "duplicate {}", p.id);
+                for url in [&p.live_url, &p.code_url, &p.docs_url]
+                    .into_iter()
+                    .flatten()
+                {
+                    let uri: Uri = url.parse().unwrap();
+                    assert_eq!(uri.scheme_str(), Some("https"), "{url}");
+                    assert!(uri.host().is_some_and(|host| !host.is_empty()), "{url}");
+                }
+                assert!(p.image.starts_with("/images/"), "{}", p.image);
+                let date: Date = p.date.parse().unwrap();
+                assert_eq!(date.to_string(), p.date, "{}", p.id);
+                let file = Path::new("public").join(p.image.trim_start_matches('/'));
+                assert!(file.is_file(), "{}", file.display());
+            }
+        }
+    }
+
+    #[test]
+    fn private_repository_has_no_code_link() {
+        for m in load_both() {
+            let p = m.projects.items.iter().find(|p| p.id == "lib-helm-charts");
+            assert!(p.unwrap().code_url.is_none());
+        }
     }
 }
