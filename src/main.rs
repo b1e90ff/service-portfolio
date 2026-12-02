@@ -10,6 +10,7 @@ mod config;
 mod email;
 #[cfg(test)]
 mod fixtures;
+mod healthcheck;
 mod i18n;
 mod keywords;
 mod locale;
@@ -24,6 +25,9 @@ mod view;
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        return healthcheck::run(&config::bind_from_env());
+    }
     let telemetry = telemetry::Telemetry::init()?;
 
     routes::api::boot_instant();
