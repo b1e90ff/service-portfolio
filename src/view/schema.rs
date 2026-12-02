@@ -167,26 +167,10 @@ fn area_served_name(locale: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::Settings;
-    use crate::i18n::I18n;
-    use axum_client_ip::ClientIpSource;
-
-    fn fixture_state() -> AppState {
-        let settings = Settings {
-            bind: "0.0.0.0:3000".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        };
-        let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        AppState::new(settings, i18n)
-    }
 
     #[test]
     fn organization_contains_name_and_same_as() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let m = state.i18n.get("en-US");
         let v = organization(&state, "en-US", &m);
         assert_eq!(v["@type"], "ProfessionalService");
@@ -196,7 +180,7 @@ mod tests {
 
     #[test]
     fn breadcrumb_uses_one_based_positions() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let v = breadcrumb(&state, "en-US", &[("Home", ""), ("Projects", "/projects")]);
         let list = v["itemListElement"].as_array().unwrap();
         assert_eq!(list[0]["position"], 1);
@@ -206,7 +190,7 @@ mod tests {
 
     #[test]
     fn web_page_carries_inlanguage() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let v = web_page(
             &state,
             "de-DE",

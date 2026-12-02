@@ -103,3 +103,15 @@ pub fn basecamp_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> V
         ),
     ]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn current_employer_is_the_newest_station() {
+        let m = crate::fixtures::messages("en-US");
+        let html = basecamp_body("en-US", &m).into_string();
+        assert!(html.contains("<b>Gamma Ltd</b>"));
+    }
+}

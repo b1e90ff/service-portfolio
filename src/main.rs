@@ -8,11 +8,14 @@ use tracing::info;
 mod app;
 mod config;
 mod email;
+#[cfg(test)]
+mod fixtures;
 mod healthcheck;
 mod i18n;
 mod keywords;
 mod locale;
 mod og;
+mod ordering;
 mod rate_limit;
 mod routes;
 mod state;

@@ -62,3 +62,17 @@ pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value>
         ),
     ]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stations_render_newest_start_first() {
+        let m = crate::fixtures::messages("en-US");
+        let html = body("en-US", &m).into_string();
+        let at = |company: &str| html.find(company).unwrap();
+        assert!(at("Gamma Ltd") < at("Beta Corp"));
+        assert!(at("Beta Corp") < at("Alpha GmbH"));
+    }
+}

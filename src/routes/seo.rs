@@ -231,27 +231,14 @@ pub async fn manifest(State(state): State<AppState>) -> Response {
 #[cfg(test)]
 mod tests {
     use crate::app::router;
-    use crate::config::Settings;
-    use crate::i18n::I18n;
-    use crate::state::AppState;
     use axum::body::Body;
     use axum::http::{Request, StatusCode};
-    use axum_client_ip::ClientIpSource;
     use http_body_util::BodyExt;
     use jiff::Timestamp;
     use tower::ServiceExt;
 
     fn app() -> axum::Router {
-        let settings = Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        };
-        let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        router(AppState::new(settings, i18n))
+        router(crate::fixtures::live_state())
     }
 
     async fn body_of(app: axum::Router, path: &str) -> (StatusCode, String, axum::http::HeaderMap) {
@@ -306,6 +293,21 @@ mod tests {
         assert!(today.iter().any(|lastmod| body.contains(lastmod)));
         assert!(body.contains("<image:image>"));
         assert!(body.contains("xmlns:image="));
+    }
+
+    #[tokio::test]
+    async fn sitemap_lists_projects_newest_first() {
+        let (_, body, _) = body_of(router(crate::fixtures::state()), "/sitemap.xml").await;
+        let positions: Vec<usize> = ["fx-new-a", "fx-new-b", "fx-mid", "fx-old"]
+            .iter()
+            .map(|id| {
+                body.find(&format!(
+                    "<loc>https://example.test/en-US/projects/{id}</loc>"
+                ))
+                .unwrap()
+            })
+            .collect();
+        assert!(positions.windows(2).all(|w| w[0] < w[1]));
     }
 
     #[tokio::test]

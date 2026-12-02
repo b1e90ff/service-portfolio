@@ -19,8 +19,6 @@ pub fn detail_body(locale: &str, m: &Messages, project: &ProjectItem) -> Markup 
 }
 
 fn panel(locale: &str, m: &Messages, behind_modal: bool) -> Markup {
-    let mut ordered: Vec<&ProjectItem> = m.projects.items.iter().collect();
-    ordered.sort_by(|a, b| b.date.cmp(&a.date));
     let head = PanelHead {
         id: Island::Projects.key(),
         eyebrow: Island::Projects.label(m),
@@ -30,7 +28,7 @@ fn panel(locale: &str, m: &Messages, behind_modal: bool) -> Markup {
     let content = html! {
         p class="lead" { (m.projects.description) }
         ul class="projects" {
-            @for project in ordered {
+            @for project in &m.projects.items {
                 li { (project_card(locale, m, project)) }
             }
         }
@@ -208,26 +206,10 @@ pub fn find<'a>(m: &'a Messages, id: &str) -> Option<&'a ProjectItem> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::Settings;
-    use crate::i18n::I18n;
-    use axum_client_ip::ClientIpSource;
-
-    fn fixture_state() -> AppState {
-        let settings = Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into(), "de-DE".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        };
-        let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
-        AppState::new(settings, i18n)
-    }
 
     #[test]
     fn find_returns_known_project() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let m = state.i18n.get("en-US");
         assert!(find(&m, "eventfrog").is_some());
         assert!(find(&m, "does-not-exist").is_none());
@@ -235,7 +217,7 @@ mod tests {
 
     #[test]
     fn list_schema_emits_itemlist() {
-        let state = fixture_state();
+        let state = crate::fixtures::live_state();
         let m = state.i18n.get("en-US");
         let schemas = list_extra_schemas(&state, "en-US", &m);
         let list = schemas
@@ -245,11 +227,51 @@ mod tests {
         assert!(!list["itemListElement"].as_array().unwrap().is_empty());
     }
 
+    fn ids_in_order(haystack: &str, needle_prefix: &str, ids: &[&str]) -> bool {
+        let positions: Vec<usize> = ids
+            .iter()
+            .map(|id| haystack.find(&format!("{needle_prefix}{id}\"")).unwrap())
+            .collect();
+        positions.windows(2).all(|w| w[0] < w[1])
+    }
+
+    #[test]
+    fn panel_and_item_list_order_projects_newest_first() {
+        let state = crate::fixtures::state();
+        let m = crate::fixtures::messages("en-US");
+        let expected = ["fx-new-a", "fx-new-b", "fx-mid", "fx-old"];
+        let html = list_body("en-US", &m).into_string();
+        assert!(ids_in_order(&html, "href=\"/en-US/projects/", &expected));
+        let schemas = list_extra_schemas(&state, "en-US", &m);
+        let list = schemas.iter().find(|v| v["@type"] == "ItemList").unwrap();
+        let json = list["itemListElement"].to_string();
+        assert!(ids_in_order(
+            &json,
+            "https://example.test/en-US/projects/",
+            &expected
+        ));
+    }
+
+    #[test]
+    fn project_without_code_url_renders_no_code_link() {
+        let m = crate::fixtures::messages("en-US");
+        let p = find(&m, "fx-old").unwrap();
+        let html = detail_body("en-US", &m, p).into_string();
+        assert!(html.contains("modal-body"));
+        assert!(!html.contains(&m.projects.view_code));
+        let other = find(&m, "fx-mid").unwrap();
+        assert!(
+            detail_body("en-US", &m, other)
+                .into_string()
+                .contains(&m.projects.view_code)
+        );
+    }
+
     #[test]
     fn detail_schema_has_creativework_with_image() {
-        let state = fixture_state();
+        let state = crate::fixtures::state();
         let m = state.i18n.get("en-US");
-        let p = find(&m, "helm-repository").unwrap();
+        let p = find(&m, "fx-mid").unwrap();
         let schemas = detail_extra_schemas(&state, "en-US", &m, p);
         let work = schemas
             .iter()

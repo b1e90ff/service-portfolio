@@ -12,6 +12,8 @@ use std::sync::Arc;
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
+use crate::ordering;
+
 pub const I18N_DIR: &str = "i18n";
 
 #[derive(Debug, Clone)]
@@ -211,6 +213,7 @@ pub struct Experience {
     #[serde(rename = "rolesTitle")]
     pub roles_title: String,
     pub description: String,
+    #[serde(deserialize_with = "ordering::newest_first")]
     pub items: Vec<ExperienceItem>,
 }
 
@@ -218,6 +221,7 @@ pub struct Experience {
 pub struct ExperienceItem {
     pub title: String,
     pub company: String,
+    pub start: String,
     pub period: String,
     pub description: String,
 }
@@ -239,6 +243,7 @@ pub struct Projects {
     pub back_to_projects: String,
     #[serde(rename = "technologiesTitle")]
     pub technologies_title: String,
+    #[serde(deserialize_with = "ordering::newest_first")]
     pub items: Vec<ProjectItem>,
 }
 
@@ -471,7 +476,23 @@ pub struct IslandCopy {
 mod tests {
     use std::collections::HashSet;
 
+    use axum::http::Uri;
+    use jiff::civil::Date;
+
     use super::*;
+
+    impl I18n {
+        pub(crate) fn from_messages(
+            by_locale: HashMap<String, Arc<Messages>>,
+            default_locale: &str,
+        ) -> Self {
+            Self {
+                locales: by_locale.keys().cloned().collect(),
+                by_locale,
+                default_locale: default_locale.into(),
+            }
+        }
+    }
 
     #[test]
     fn loads_all_configured_locales() {
@@ -527,5 +548,88 @@ mod tests {
         assert!(!m.contact.form.send.is_empty());
         assert!(!m.privacy.sections.is_empty());
         assert!(!m.impressum.sections.is_empty());
+    }
+
+    fn load_both() -> Vec<Arc<Messages>> {
+        let locales = ["en-US", "de-DE"].map(String::from);
+        let i18n = I18n::load(&locales, "en-US").unwrap();
+        locales.iter().map(|l| i18n.get(l)).collect()
+    }
+
+    #[test]
+    fn catalogue_values_agree_across_locales() {
+        let all = load_both();
+        let project_key = |p: &ProjectItem| {
+            let urls = (&p.live_url, &p.code_url, &p.docs_url);
+            (
+                p.id.clone(),
+                p.date.clone(),
+                p.image.clone(),
+                format!("{urls:?}"),
+            )
+        };
+        let projects: Vec<Vec<_>> = all
+            .iter()
+            .map(|m| m.projects.items.iter().map(project_key).collect())
+            .collect();
+        let starts: Vec<Vec<&str>> = all
+            .iter()
+            .map(|m| {
+                m.experience
+                    .items
+                    .iter()
+                    .map(|s| s.start.as_str())
+                    .collect()
+            })
+            .collect();
+        assert!(projects.windows(2).all(|w| w[0] == w[1]));
+        assert!(starts.windows(2).all(|w| w[0] == w[1]));
+    }
+
+    #[test]
+    fn catalogue_values_are_well_formed() {
+        for m in load_both() {
+            let mut seen = HashSet::new();
+            for p in &m.projects.items {
+                assert!(!p.id.is_empty());
+                assert!(
+                    p.id.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+                    "{}",
+                    p.id
+                );
+                assert!(seen.insert(p.id.as_str()), "duplicate {}", p.id);
+                let remote_image = p.image.starts_with("http").then_some(&p.image);
+                for url in [&p.live_url, &p.code_url, &p.docs_url]
+                    .into_iter()
+                    .flatten()
+                    .chain(remote_image)
+                {
+                    let uri: Uri = url.parse().unwrap();
+                    assert_eq!(uri.scheme_str(), Some("https"), "{url}");
+                    assert!(uri.host().is_some_and(|host| !host.is_empty()), "{url}");
+                }
+                let date: Date = p.date.parse().unwrap();
+                assert_eq!(date.to_string(), p.date, "{}", p.id);
+                if remote_image.is_none() {
+                    assert!(p.image.starts_with("/images/"), "{}", p.image);
+                    let file = Path::new("public").join(p.image.trim_start_matches('/'));
+                    assert!(file.is_file(), "{}", file.display());
+                }
+            }
+            assert!(!m.experience.items.is_empty());
+            for s in &m.experience.items {
+                assert!(s.start.len() == 4 && s.start.bytes().all(|b| b.is_ascii_digit()));
+                assert!(s.period.starts_with(&s.start), "{}", s.company);
+            }
+        }
+    }
+
+    #[test]
+    fn private_repository_has_no_code_link() {
+        for m in load_both() {
+            let p = m.projects.items.iter().find(|p| p.id == "lib-helm-charts");
+            assert!(p.unwrap().code_url.is_none());
+        }
     }
 }
