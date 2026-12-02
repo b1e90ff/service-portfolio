@@ -38,7 +38,7 @@
       "highlights": [
         "Security by Design – von der Architektur bis zur Pipeline",
         "Pragmatisch und analytisch: erst verstehen, dann bauen",
-        "Automatisierung statt Handarbeit – wiederkehrende Abläufe landen im Code",
+        "Prozesse definieren, vereinfachen und automatisieren – wiederkehrende Abläufe landen im Code",
         "Eingespielt in verteilten Teams und produktiver Remote-Arbeit",
         "Eigene Entwicklungsarbeit, mit KI-Agenten als zusätzlichem Werkzeug"
       ]
@@ -69,14 +69,14 @@
       { "name": "Daten & Messaging", "skills": ["SQL", "PostgreSQL", "MariaDB", "MySQL", "MongoDB", "Redis", "Kafka", "RabbitMQ", "Solr", "InfluxDB", "SQLite"] },
       { "name": "Observability", "skills": ["Prometheus", "Grafana", "OpenTelemetry", "Incident Response", "On-Call"] },
       { "name": "Security", "skills": ["Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply-Chain-Security", "DDoS-Abwehr", "WAF", "Härtung"] },
-      { "name": "KI-Werkzeuge", "skills": ["Claude Code", "MCP", "KI-Agenten"] }
+      { "name": "KI & Automatisierung", "skills": ["Claude Code", "Claude API", "MCP", "KI-Agenten", "Hindsight", "Lokale LLMs (Ollama)", "Automatisierte Code-Reviews", "Prozessautomatisierung"] }
     ],
     "more": "…und vieles mehr – die Liste wächst mit jedem Projekt."
   },
   "experience": {
     "title": "Erfahrung",
     "items": [
-      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Heute", "description": "Architektur und Entwicklung von Backend-Services in Java mit Spring und Quarkus, schrittweise Ablösung des Monolithen durch Microservices. Aufbau und Betrieb der Plattform auf eigenen Servern, Google Cloud und Kubernetes: CI/CD mit GitHub Actions, Build- und Release-Automatisierung, Lasttests, Logging, Monitoring, Alerting, On-Call und Störungsbehebung, MySQL und Solr samt Migrationen, Kostenoptimierung. Verantwortung für Security und Compliance: Abwehr von DDoS und anderen Angriffen, Härtung von Infrastruktur und Pipelines, Identitäten und Zugriffe mit Google Cloud IAM und Entra ID. Dazu die gesamte IT-Infrastruktur mit Microsoft 365 und den Arbeitsplätzen der Mitarbeitenden." },
+      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Heute", "description": "Architektur und Entwicklung von Backend-Services in Java mit Spring und Quarkus, schrittweise Ablösung des Monolithen durch Microservices. Aufbau und Betrieb der Plattform auf eigenen Servern, Google Cloud und Kubernetes: CI/CD mit GitHub Actions, Build- und Release-Automatisierung, automatisierte Code-Reviews mit KI, Lasttests, Logging, Monitoring, Alerting, On-Call und Störungsbehebung, MySQL und Solr samt Migrationen, Kostenoptimierung. Verantwortung für Security und Compliance: Abwehr von DDoS und anderen Angriffen, Härtung von Infrastruktur und Pipelines, Identitäten und Zugriffe mit Google Cloud IAM und Entra ID. Dazu die gesamte IT-Infrastruktur mit Microsoft 365 und den Arbeitsplätzen der Mitarbeitenden." },
       { "title": "Gesellschafter, Backend-Entwickler & DevOps", "company": "ByteStudio UG", "period": "2017 - 2022", "description": "Als Gesellschafter: Architektur und Entwicklung von Infrastruktur, Microservices sowie Desktop- und Web-Anwendungen. Prozess- und Testautomatisierung, Betrieb und Projektplanung." },
       { "title": "Backend-Entwickler", "company": "Freelancer", "period": "2015 - 2022", "description": "Konzeption und Entwicklung von Backend-Anwendungen und Infrastruktur für verschiedene Kunden – inklusive Automatisierung, Wartung und Betrieb." }
     ],

@@ -38,7 +38,7 @@
       "highlights": [
         "Security by design – from the architecture to the pipeline",
         "Pragmatic and analytical: understand first, then build",
-        "Automation over manual work – recurring tasks end up in code",
+        "Defining, simplifying and automating processes – recurring tasks end up in code",
         "At home in distributed teams and productive remote work",
         "Hands-on development, with AI agents as an additional tool"
       ]
@@ -69,14 +69,14 @@
       { "name": "Data & messaging", "skills": ["SQL", "PostgreSQL", "MariaDB", "MySQL", "MongoDB", "Redis", "Kafka", "RabbitMQ", "Solr", "InfluxDB", "SQLite"] },
       { "name": "Observability", "skills": ["Prometheus", "Grafana", "OpenTelemetry", "Incident response", "On-call"] },
       { "name": "Security", "skills": ["Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply chain security", "DDoS mitigation", "WAF", "Hardening"] },
-      { "name": "AI tools", "skills": ["Claude Code", "MCP", "AI agents"] }
+      { "name": "AI & automation", "skills": ["Claude Code", "Claude API", "MCP", "AI agents", "Hindsight", "Local LLMs (Ollama)", "Automated code reviews", "Process automation"] }
     ],
     "more": "…and much more – the list grows with every project."
   },
   "experience": {
     "title": "Experience",
     "items": [
-      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Present", "description": "Architecture and development of backend services in Java with Spring and Quarkus, gradually replacing the monolith with microservices. Building and running the platform on our own servers, Google Cloud and Kubernetes: CI/CD with GitHub Actions, build and release automation, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization. Responsible for security and compliance: defending against DDoS and other attacks, hardening infrastructure and pipelines, identities and access with Google Cloud IAM and Entra ID. Also responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." },
+      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "period": "2023 - Present", "description": "Architecture and development of backend services in Java with Spring and Quarkus, gradually replacing the monolith with microservices. Building and running the platform on our own servers, Google Cloud and Kubernetes: CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization. Responsible for security and compliance: defending against DDoS and other attacks, hardening infrastructure and pipelines, identities and access with Google Cloud IAM and Entra ID. Also responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." },
       { "title": "Partner, Backend Developer & DevOps", "company": "ByteStudio UG", "period": "2017 - 2022", "description": "As a partner: architecture and development of infrastructure, microservices and desktop and web applications. Process and test automation, operations and project planning." },
       { "title": "Backend Developer", "company": "Freelancer", "period": "2015 - 2022", "description": "Design and development of backend applications and infrastructure for various clients – including automation, maintenance and operations." }
     ],
