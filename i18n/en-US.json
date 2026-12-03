@@ -9,7 +9,7 @@
       "experience": "Experience and tech stack: Java, Kubernetes, Cloud",
       "contact": "Contact: project inquiries and technical discussions"
     },
-    "description": "Senior Backend & Platform Engineer from Switzerland: backend systems with Java and Rust, run securely on our own servers, Kubernetes and in the cloud.",
+    "description": "Senior Backend & Platform Engineer from Switzerland: backend development with Java and Rust, and platform architecture for on-premises and cloud.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
@@ -23,10 +23,10 @@
     "languageShort": "EN"
   },
   "hero": {
-    "title": "Hi, I'm Niklas.",
+    "title": "Hi, I'm Niklas Tat.",
     "pageTitle": "Home",
     "availability": "Open to projects and technical discussions",
-    "description": "I build backend systems and keep them secure and reliable, on our own servers as well as in the cloud.",
+    "description": "I build backend systems and keep them running securely and reliably, both on-premises and in the cloud.",
     "ctaProjects": "View projects",
     "ctaContact": "Send a message",
     "currentlyAt": "Currently at",
@@ -36,6 +36,7 @@
   },
   "about": {
     "aboutTitle": "About Me",
+    "description": "Niklas Tat, Senior Backend & Platform Engineer: how I work, what matters to me and what I do away from the keyboard.",
     "avatar": {
       "image": "/images/about/niklas_tat.webp",
       "alt": "Niklas Tat, Senior Backend & Platform Engineer"
@@ -84,7 +85,7 @@
   "experience": {
     "title": "Experience",
     "items": [
-      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Present", "description": [{ "label": "Backend", "text": "Architecture and development of backend services in Java with Spring and Quarkus, gradually replacing the monolith with microservices." }, { "label": "Platform", "text": "Building and running the platform on our own servers, Google Cloud and Kubernetes: CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization." }, { "label": "Security", "text": "Responsible for security and compliance: defending against DDoS and other attacks, hardening infrastructure and pipelines, identities and access with Google Cloud IAM and Entra ID." }, { "label": "IT", "text": "Responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." }] },
+      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Present", "description": [{ "label": "Backend", "text": "Architecture and development of backend services in Java with Spring and Quarkus as part of a team, evolving towards microservices." }, { "label": "Platform", "text": "Architecture, scaling and operation of the platform on our own servers, Google Cloud and Kubernetes: migration from GitLab to GitHub, CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization." }, { "label": "Security", "text": "Responsible for security and compliance: protecting against DDoS and other attacks, hardening infrastructure and pipelines, identities and access." }, { "label": "IT", "text": "Responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." }] },
       { "title": "Partner, Backend Developer & DevOps", "company": "ByteStudio UG", "start": "2017", "period": "2017 - 2022", "description": "As a partner: architecture and development of infrastructure, microservices and desktop and web applications. Process and test automation, operations and project planning." },
       { "title": "Backend Developer", "company": "Freelancer", "start": "2015", "period": "2015 - 2022", "description": "Design and development of backend applications and infrastructure for various clients, including automation, maintenance and operations." }
     ],
@@ -143,6 +144,7 @@
   },
   "impressum": {
     "title": "Impressum",
+    "description": "Contact address and legal notice of Niklas Tat, tat.systems.",
     "sections": [
       { "title": "Contact Address and Responsibility", "type": "contact", "lines": ["Niklas Tat", "Mattenstrasse 28", "4632 Trimbach", "Switzerland", "", "Email: niklas@tat.systems"] },
       { "title": "Disclaimer", "type": "text", "content": "The author assumes no responsibility for the accuracy, completeness, timeliness, reliability, and completeness of the information. Liability claims against the author for damages of material or immaterial nature arising from access to or use or non-use of the published information, misuse of the connection, or technical disruptions are excluded.\n\nReferences and links to third-party websites are outside our area of responsibility. Any responsibility for such websites is disclaimed. Access and use of such websites is at the user's own risk." }
@@ -150,6 +152,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
+    "description": "How this website handles data: hosting, Cloudflare CDN, local storage, the contact form and your rights.",
     "sections": [
       { "title": "1. Privacy at a Glance", "type": "subsection", "subsections": [{ "title": "General Information", "type": "text", "content": "The following information provides a simple overview of what happens to your personal data when you visit this website. Personal data is any data that can be used to personally identify you. The responsible party for data processing on this website can be found in the next section." }] },
       { "title": "2. Responsible Party and Hosting", "type": "subsection", "subsections": [{ "title": "Responsible Party", "type": "text", "content": "Responsible for data processing under data protection laws is:\n\nNiklas Tat\nMattenstrasse 28\n4632 Trimbach\nSwitzerland\nEmail: niklas@tat.systems" }, { "title": "External Hosting with Hetzner", "type": "text", "content": "This website is hosted externally by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany. The personal data collected on this website is stored on Hetzner's servers. This may include IP addresses, contact requests, meta and communication data, contact details, names, and other data generated through a website.\n\nHosting is carried out for the purpose of secure, fast, and efficient provision of our online services by a professional provider. This represents a legitimate interest. We have concluded a data processing agreement (DPA) with Hetzner that ensures data protection-compliant processing." }] },
@@ -162,7 +165,7 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "I am a Senior Backend & Platform Engineer from Switzerland and have been programming professionally for over ten years. I build backend systems with Java and Rust, run them on our own servers, Kubernetes and in the cloud, and secure them against attacks. I simplify and automate recurring processes.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "I am a Senior Backend & Platform Engineer from Switzerland and have been programming professionally for over ten years. I build backend systems with Java and Rust, run them with Kubernetes, on-premises and in the cloud, and secure them against attacks. I simplify and automate recurring processes.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "platform architecture", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "microservices", "observability", "security"] },
     "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projects, experience and contact details of Niklas Tat, Senior Backend & Platform Engineer." },
     "portfolio": { "name": "Portfolio | Senior Backend & Platform Engineer", "description": "Selected projects by Niklas Tat from backend development, platform, automation and infrastructure.", "dateCreated": "2025-06-10", "genre": "Technical Portfolio", "about": ["Backend Development", "Platform Engineering", "DevOps", "System Architecture", "Microservices & API Design", "Cloud Architecture", "CI/CD Automation", "Kubernetes & Docker", "Observability"] }
   },

@@ -157,6 +157,7 @@ pub struct Hero {
 pub struct About {
     #[serde(rename = "aboutTitle")]
     pub about_title: String,
+    pub description: String,
     pub avatar: Avatar,
     pub bio: Bio,
     pub approach: Approach,
@@ -206,15 +207,6 @@ pub struct Skills {
 pub struct SkillCategory {
     pub name: String,
     pub skills: Vec<String>,
-}
-
-impl Skills {
-    pub fn flattened(&self) -> Vec<String> {
-        self.categories
-            .iter()
-            .flat_map(|c| c.skills.iter().cloned())
-            .collect()
-    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -339,6 +331,7 @@ pub struct SocialLink {
 #[derive(Debug, Deserialize)]
 pub struct Impressum {
     pub title: String,
+    pub description: String,
     pub sections: Vec<ImpressumSection>,
 }
 
@@ -352,6 +345,7 @@ pub enum ImpressumSection {
 #[derive(Debug, Deserialize)]
 pub struct Privacy {
     pub title: String,
+    pub description: String,
     pub sections: Vec<PrivacySection>,
 }
 
@@ -403,6 +397,8 @@ pub struct StructuredPerson {
     pub image: String,
     #[serde(rename = "sameAs", default)]
     pub same_as: Vec<String>,
+    #[serde(rename = "knowsAbout")]
+    pub knows_about: Vec<String>,
     pub email: String,
 }
 
@@ -535,19 +531,14 @@ mod tests {
     }
 
     #[test]
-    fn skills_flatten_in_category_order() {
+    fn skill_groups_hold_distinct_skills() {
         let i18n = I18n::load(&["en-US".to_string()], "en-US").unwrap();
-        let skills = &i18n.get("en-US").skills;
-        assert!(!skills.categories.is_empty());
-        assert!(skills.categories.iter().all(|c| !c.skills.is_empty()));
-        let flat = skills.flattened();
-        let unique: HashSet<&String> = flat.iter().collect();
-        assert_eq!(unique.len(), flat.len(), "a skill appears in two groups");
-        let total: usize = skills.categories.iter().map(|c| c.skills.len()).sum();
-        assert_eq!(flat.len(), total, "a group was skipped");
-        assert_eq!(flat.first(), skills.categories[0].skills.first());
-        let last = skills.categories.last().and_then(|c| c.skills.last());
-        assert_eq!(flat.last(), last);
+        let categories = &i18n.get("en-US").skills.categories;
+        assert!(!categories.is_empty());
+        assert!(categories.iter().all(|c| !c.skills.is_empty()));
+        let skills: Vec<&String> = categories.iter().flat_map(|c| &c.skills).collect();
+        let unique: HashSet<&String> = skills.iter().copied().collect();
+        assert_eq!(unique.len(), skills.len(), "a skill appears in two groups");
     }
 
     #[test]
@@ -708,18 +699,51 @@ mod tests {
             (
                 "de-DE",
                 [
-                    ("Backend", &["Spring und Quarkus"][..]),
-                    ("Plattform", &["auf eigenen Servern"]),
-                    ("Security", &["DDoS", "Härtung", "Identitäten und Zugriffe"]),
+                    (
+                        "Backend",
+                        &["Spring und Quarkus im Team", "hin zu Microservices."][..],
+                    ),
+                    (
+                        "Plattform",
+                        &[
+                            "Architektur, Skalierung und Betrieb",
+                            "auf eigenen Servern",
+                            "von GitLab zu GitHub, CI/CD mit GitHub Actions, Build- und Release-Automatisierung,",
+                        ],
+                    ),
+                    (
+                        "Security",
+                        &["Schutz vor DDoS", "Härtung", "Identitäten und Zugriffe"],
+                    ),
                     ("IT", &["Verantwortung für"]),
                 ],
             ),
             (
                 "en-US",
                 [
-                    ("Backend", &["Spring and Quarkus"][..]),
-                    ("Platform", &["on our own servers"]),
-                    ("Security", &["DDoS", "hardening", "identities and access"]),
+                    (
+                        "Backend",
+                        &[
+                            "Spring and Quarkus as part of a team",
+                            "towards microservices.",
+                        ][..],
+                    ),
+                    (
+                        "Platform",
+                        &[
+                            "Architecture, scaling and operation",
+                            "on our own servers",
+                            "from GitLab to GitHub, CI/CD with GitHub Actions, build and release automation,",
+                        ],
+                    ),
+                    (
+                        "Security",
+                        &[
+                            "protecting against DDoS",
+                            "hardening",
+                            "identities and access",
+                        ],
+                    ),
                     ("IT", &["Responsible for"]),
                 ],
             ),
@@ -735,6 +759,9 @@ mod tests {
                 assert_eq!(part.label, label, "{locale}");
                 for phrase in phrases {
                     assert!(part.text.contains(phrase), "{locale} {label}: {phrase}");
+                }
+                for dropped in ["Entra", "IAM", "onolith"] {
+                    assert!(!part.text.contains(dropped), "{locale} {label}: {dropped}");
                 }
             }
             for other in &items[1..] {

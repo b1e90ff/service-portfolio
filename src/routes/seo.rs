@@ -1,10 +1,7 @@
-use std::sync::OnceLock;
-
 use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use jiff::Timestamp;
 use serde_json::json;
 
 use crate::locale::LocaleCtx;
@@ -23,11 +20,6 @@ const STATIC_PATHS: &[(&str, &str, &str)] = &[
     ("/impressum", "0.3", "yearly"),
 ];
 
-fn site_lastmod() -> &'static str {
-    static V: OnceLock<String> = OnceLock::new();
-    V.get_or_init(|| Timestamp::now().strftime("%Y-%m-%d").to_string())
-}
-
 pub async fn sitemap(State(state): State<AppState>) -> Response {
     let base = &state.settings.base_url;
     let mut xml = String::with_capacity(8192);
@@ -40,7 +32,6 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
 
     let locales = state.i18n.locales();
     let default_locale = state.i18n.default_locale();
-    let site_mod = site_lastmod();
 
     for locale in locales {
         let m = state.i18n.get(locale);
@@ -54,7 +45,6 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
                 path,
                 priority,
                 changefreq,
-                site_mod,
                 None,
             );
         }
@@ -74,7 +64,6 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
                 &path,
                 "0.7",
                 "monthly",
-                &project.date,
                 Some(&image),
             );
         }
@@ -108,12 +97,10 @@ fn url_entry(
     path: &str,
     priority: &str,
     changefreq: &str,
-    lastmod: &str,
     image: Option<&str>,
 ) {
     out.push_str("  <url>\n");
     out.push_str(&format!("    <loc>{base}/{locale}{path}</loc>\n"));
-    out.push_str(&format!("    <lastmod>{lastmod}</lastmod>\n"));
     out.push_str(&format!("    <changefreq>{changefreq}</changefreq>\n"));
     out.push_str(&format!("    <priority>{priority}</priority>\n"));
     for alt in locales {
@@ -137,14 +124,8 @@ pub async fn robots(State(state): State<AppState>) -> Response {
         "User-agent: *\n\
          Allow: /\n\
          Disallow: /api/\n\
-         Disallow: /admin/\n\
-         Disallow: /impressum/\n\
-         Disallow: /privacy/\n\
-         Disallow: /favicon.ico\n\
-         Disallow: /site.webmanifest\n\
          \n\
-         Sitemap: {base}/sitemap.xml\n\
-         Host: {base}\n",
+         Sitemap: {base}/sitemap.xml\n",
         base = state.settings.base_url,
     );
 
@@ -191,7 +172,8 @@ pub async fn manifest(State(state): State<AppState>) -> Response {
         "name": m.metadata.manifest.name,
         "short_name": m.metadata.manifest.short_name,
         "description": m.metadata.manifest.description,
-        "start_url": format!("/{}", state.settings.default_locale),
+        "id": format!("/{}", state.settings.default_locale),
+        "start_url": "/",
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
@@ -234,7 +216,6 @@ mod tests {
     use axum::body::Body;
     use axum::http::{Request, StatusCode};
     use http_body_util::BodyExt;
-    use jiff::Timestamp;
     use tower::ServiceExt;
 
     fn app() -> axum::Router {
@@ -258,7 +239,6 @@ mod tests {
 
     #[tokio::test]
     async fn sitemap_lists_every_locale_and_every_static_path() {
-        let before = Timestamp::now();
         let (status, body, h) = body_of(app(), "/sitemap.xml").await;
         assert_eq!(status, StatusCode::OK);
         assert!(
@@ -288,9 +268,7 @@ mod tests {
         assert!(body.contains("/projects/eventfrog"));
         assert!(body.contains(r#"hreflang="de-DE""#));
         assert!(body.contains(r#"hreflang="x-default""#));
-        let today = [before, Timestamp::now()]
-            .map(|t| format!("<lastmod>{}</lastmod>", t.strftime("%Y-%m-%d")));
-        assert!(today.iter().any(|lastmod| body.contains(lastmod)));
+        assert!(!body.contains("<lastmod>"));
         assert!(body.contains("<image:image>"));
         assert!(body.contains("xmlns:image="));
     }
@@ -319,6 +297,17 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn robots_blocks_nothing_but_the_api() {
+        let (_, body, _) = body_of(app(), "/robots.txt").await;
+        let rules: Vec<&str> = body
+            .lines()
+            .filter(|l| l.starts_with("Disallow:"))
+            .collect();
+        assert_eq!(rules, ["Disallow: /api/"]);
+        assert!(!body.contains("Host:"));
+    }
+
+    #[tokio::test]
     async fn manifest_returns_pwa_metadata() {
         let (status, body, h) = body_of(app(), "/site.webmanifest").await;
         assert_eq!(status, StatusCode::OK);
@@ -330,6 +319,8 @@ mod tests {
                 .starts_with("application/manifest+json"),
         );
         assert!(body.contains(r#""name":"tat.systems""#));
+        assert!(body.contains(r#""start_url":"/""#));
+        assert!(body.contains(r#""id":"/en-US""#));
         assert!(body.contains("android-chrome-512x512.png"));
     }
 }

@@ -43,9 +43,8 @@ pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value>
             locale,
             Island::About.path(),
             &m.about.about_title,
-            &m.about.bio.content,
+            &m.about.description,
             "AboutPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

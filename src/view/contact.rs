@@ -38,7 +38,6 @@ pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value>
             &m.contact.title,
             &m.contact.description,
             "ContactPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

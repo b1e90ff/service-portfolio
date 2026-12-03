@@ -7,7 +7,6 @@ use serde_json::Value;
 use tracing::warn;
 
 use crate::i18n::{I18n, Messages};
-use crate::keywords;
 use crate::locale::alternate_links;
 use crate::state::AppState;
 use crate::view::world::{self, Island};
@@ -89,7 +88,6 @@ pub fn layout(p: Page<'_>) -> Markup {
         .map(|l| I18n::og_locale(l))
         .collect();
     let alternates = alternate_links(p.state, p.path);
-    let keywords_str = keywords::comma_separated(p.locale);
     let og_image_url = p
         .og_image
         .clone()
@@ -101,7 +99,8 @@ pub fn layout(p: Page<'_>) -> Markup {
     let island = p.island.unwrap_or(Island::Overview);
 
     let mut schemas = vec![
-        schema::organization(p.state, p.locale, p.messages),
+        schema::person(p.state, p.messages),
+        schema::website(p.state, p.locale, p.messages),
         schema::site_navigation(p.state, p.locale, p.messages),
     ];
     schemas.extend(p.extra_schemas);
@@ -114,7 +113,6 @@ pub fn layout(p: Page<'_>) -> Markup {
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
                 title { (p.title) }
                 meta name="description" content=(p.description);
-                meta name="keywords" content=(keywords_str);
                 meta name="format-detection" content="telephone=no, address=no, email=no";
                 meta name="robots" content="index, follow, max-image-preview:large";
                 meta name="theme-color" content="#1f1840";
@@ -177,11 +175,7 @@ pub fn layout(p: Page<'_>) -> Markup {
 }
 
 fn templated(template: &str, title: &str) -> String {
-    if title.is_empty() {
-        template.replace("%s | ", "").replace(" | %s", "")
-    } else {
-        template.replace("%s", title)
-    }
+    template.replace("%s", title)
 }
 
 // The stylesheet is cached immutably, so its URL must change whenever its content does.

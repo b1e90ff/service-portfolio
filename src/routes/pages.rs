@@ -27,7 +27,7 @@ pub async fn home(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
         m,
         "",
         m.metadata.titles.home.clone(),
-        m.hero.description.clone(),
+        m.metadata.description.clone(),
         view::home::body(&ctx.locale, m),
     );
     page.island = Some(Island::Overview);
@@ -76,7 +76,7 @@ pub async fn about(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
         m,
         Island::About.path(),
         m.metadata.titles.about.clone(),
-        m.about.bio.content.clone(),
+        m.about.description.clone(),
         view::about::body(&ctx.locale, m),
     );
     page.island = Some(Island::About);
@@ -178,7 +178,7 @@ pub async fn privacy(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
         m,
         "/privacy",
         m.privacy.title.clone(),
-        m.footer.privacy.clone(),
+        m.privacy.description.clone(),
         view::legal::privacy_body(&ctx.locale, m),
     );
     page.extra_schemas = view::legal::privacy_extra_schemas(&state, &ctx.locale, m);
@@ -193,7 +193,7 @@ pub async fn impressum(State(state): State<AppState>, ctx: LocaleCtx) -> Markup 
         m,
         "/impressum",
         m.impressum.title.clone(),
-        m.footer.impressum.clone(),
+        m.impressum.description.clone(),
         view::legal::impressum_body(&ctx.locale, m),
     );
     page.extra_schemas = view::legal::impressum_extra_schemas(&state, &ctx.locale, m);
