@@ -9,7 +9,7 @@
       "experience": "Erfahrung und Tech-Stack: Java, Kubernetes, Cloud",
       "contact": "Kontakt: Projektanfragen und fachlicher Austausch"
     },
-    "description": "Senior Backend & Platform Engineer aus der Schweiz: Backend-Systeme mit Java und Rust, Plattformarchitektur auf eigenen Servern und in der Cloud.",
+    "description": "Senior Backend & Platform Engineer aus der Schweiz: Backend-Entwicklung mit Java und Rust sowie Plattformarchitektur für On-Premises und Cloud.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
@@ -26,7 +26,7 @@
     "title": "Hi, ich bin Niklas Tat.",
     "pageTitle": "Startseite",
     "availability": "Offen für Projekte und fachlichen Austausch",
-    "description": "Ich entwickle Backend-Systeme und sorge dafür, dass sie sicher und zuverlässig laufen, auf eigenen Servern genauso wie in der Cloud.",
+    "description": "Ich entwickle Backend-Systeme und sorge für ihren sicheren und zuverlässigen Betrieb, On-Premises wie in der Cloud.",
     "ctaProjects": "Projekte ansehen",
     "ctaContact": "Nachricht schreiben",
     "currentlyAt": "Aktuell bei",
@@ -165,7 +165,7 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Ich bin Senior Backend & Platform Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie auf eigenen Servern, Kubernetes und in der Cloud und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "Plattformarchitektur", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "Microservices", "Observability", "Security"] },
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Ich bin Senior Backend & Platform Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie mit Kubernetes, On-Premises und in der Cloud, und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "Plattformarchitektur", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "Microservices", "Observability", "Security"] },
     "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projekte, Erfahrung und Kontakt von Niklas Tat, Senior Backend & Platform Engineer." },
     "portfolio": { "name": "Portfolio | Senior Backend & Platform Engineer", "description": "Ausgewählte Projekte von Niklas Tat aus Backend-Entwicklung, Plattform, Automatisierung und Infrastruktur.", "dateCreated": "2025-06-10", "genre": "Technisches Portfolio", "about": ["Backend-Entwicklung", "Platform Engineering", "DevOps", "Systemarchitektur", "Microservices & API-Design", "Cloud-Architektur", "CI/CD-Automatisierung", "Kubernetes & Docker", "Observability"] }
   },
