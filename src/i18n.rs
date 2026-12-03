@@ -234,7 +234,20 @@ pub struct ExperienceItem {
     pub company: String,
     pub start: String,
     pub period: String,
-    pub description: String,
+    pub description: StationText,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum StationText {
+    Text(String),
+    Parts(Vec<StationPart>),
+}
+
+#[derive(Debug, Deserialize)]
+pub struct StationPart {
+    pub label: String,
+    pub text: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -632,6 +645,47 @@ mod tests {
             for s in &m.experience.items {
                 assert!(s.start.len() == 4 && s.start.bytes().all(|b| b.is_ascii_digit()));
                 assert!(s.period.starts_with(&s.start), "{}", s.company);
+            }
+        }
+    }
+
+    #[test]
+    fn current_station_is_split_into_labelled_parts() {
+        let expected = [
+            (
+                "de-DE",
+                [
+                    ("Backend", &["Spring und Quarkus"][..]),
+                    ("Plattform", &["auf eigenen Servern"]),
+                    ("Security", &["DDoS", "Härtung", "Identitäten und Zugriffe"]),
+                    ("IT", &["Verantwortung für"]),
+                ],
+            ),
+            (
+                "en-US",
+                [
+                    ("Backend", &["Spring and Quarkus"][..]),
+                    ("Platform", &["on our own servers"]),
+                    ("Security", &["DDoS", "hardening", "identities and access"]),
+                    ("IT", &["Responsible for"]),
+                ],
+            ),
+        ];
+        let i18n = I18n::load(&expected.map(|(l, _)| l.to_string()), "en-US").unwrap();
+        for (locale, expected_parts) in expected {
+            let items = &i18n.get(locale).experience.items;
+            let StationText::Parts(parts) = &items[0].description else {
+                panic!("{locale}: the current station has no parts");
+            };
+            assert_eq!(parts.len(), expected_parts.len(), "{locale}");
+            for (part, (label, phrases)) in parts.iter().zip(expected_parts) {
+                assert_eq!(part.label, label, "{locale}");
+                for phrase in phrases {
+                    assert!(part.text.contains(phrase), "{locale} {label}: {phrase}");
+                }
+            }
+            for other in &items[1..] {
+                assert!(matches!(&other.description, StationText::Text(t) if !t.is_empty()));
             }
         }
     }

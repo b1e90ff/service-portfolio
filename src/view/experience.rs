@@ -1,7 +1,7 @@
 use maud::{Markup, html};
 use serde_json::Value;
 
-use crate::i18n::Messages;
+use crate::i18n::{Messages, StationText};
 use crate::state::AppState;
 use crate::view::schema;
 use crate::view::world::{self, Island, PanelHead};
@@ -33,7 +33,14 @@ pub fn body(locale: &str, m: &Messages) -> Markup {
                     span class="tag tag-accent" { (item.period) }
                     h3 { (item.company) }
                     p class="role" { (item.title) }
-                    p { (item.description) }
+                    @match &item.description {
+                        StationText::Text(text) => p { (text) },
+                        StationText::Parts(parts) => {
+                            @for part in parts {
+                                p { b { (part.label) ":" } " " (part.text) }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -66,6 +73,25 @@ pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::StationPart;
+
+    #[test]
+    fn parts_render_as_labelled_lines() {
+        let mut m = crate::fixtures::messages("en-US");
+        m.experience.items[0].description = StationText::Parts(
+            ["Backend", "Security"]
+                .map(|label| StationPart {
+                    label: label.into(),
+                    text: format!("{label} text"),
+                })
+                .into(),
+        );
+        let html = body("en-US", &m).into_string();
+        assert!(html.contains("<p><b>Backend:</b> Backend text</p>"));
+        assert!(html.contains("<p><b>Security:</b> Security text</p>"));
+        assert!(html.find("<b>Backend:") < html.find("<b>Security:"));
+        assert_eq!(html.matches("<p>Work</p>").count(), 2);
+    }
 
     #[test]
     fn stations_render_newest_start_first() {

@@ -401,6 +401,17 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn current_station_renders_four_labelled_lines() {
+        let (_, body) = get(test_app(), "/de-DE/experience").await;
+        let at: Vec<usize> = ["Backend", "Plattform", "Security", "IT"]
+            .iter()
+            .map(|label| body.find(&format!("<p><b>{label}:</b> ")).unwrap())
+            .collect();
+        assert!(at.is_sorted());
+        assert!(body.contains("Spring und Quarkus"));
+    }
+
+    #[tokio::test]
     async fn about_page_renders() {
         let (status, body) = get(test_app(), "/en-US/about").await;
         assert_eq!(status, StatusCode::OK);
