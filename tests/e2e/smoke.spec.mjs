@@ -125,6 +125,44 @@ test('very low landscape screens keep the dock and legal links on screen', async
         const box = await link.boundingBox();
         expect(box.y + box.height).toBeLessThanOrEqual(280);
     }
+    const foot = await page.locator('.intro-foot').boundingBox();
+    expect(foot.y + foot.height).toBeLessThanOrEqual(280);
+});
+
+test('the availability line shows where it leaves the legal links free', async ({ page }) => {
+    const { width, height } = page.viewportSize();
+    test.skip(layoutFor(width, height) !== 'short', 'one run covers the fixed viewports');
+    await openWorld(page, '/de-DE');
+    for (const [w, h, shown] of [
+        [703, 340, false],
+        [704, 340, true],
+        [703, 341, true],
+        [320, 431, false],
+        [320, 451, true],
+        [350, 446, false],
+        [599, 450, false],
+        [600, 450, true],
+        [599, 451, true],
+        [750, 340, true],
+        [1093, 520, true],
+        [1440, 505, true],
+        [1440, 540, true],
+        [1440, 541, true],
+    ]) {
+        const size = `${w}x${h}`;
+        await page.setViewportSize({ width: w, height: h });
+        const line = page.locator('.intro .tag-accent');
+        await expect(line, size).toBeVisible({ visible: shown });
+        await expect(page.locator('.intro-hint'), size).toBeVisible({ visible: w > 860 && h > 540 });
+        const dock = await page.locator('.dock').boundingBox();
+        const foot = await page.locator('.intro-foot').boundingBox();
+        const limit = layoutFor(w, h) === 'short' ? h : dock.y;
+        expect(foot.y + foot.height, size).toBeLessThanOrEqual(limit);
+        if (shown) {
+            const box = await line.boundingBox();
+            expect(box.y + box.height, size).toBeLessThanOrEqual(foot.y);
+        }
+    }
 });
 
 test.describe('when the OS asks for less motion', () => {

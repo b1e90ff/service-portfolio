@@ -25,6 +25,7 @@
   "hero": {
     "title": "Hi, I'm Niklas.",
     "pageTitle": "Home",
+    "availability": "Open to projects and technical discussions",
     "description": "I make sure software isn't just built but runs reliably – with well-designed architecture, automated platforms and security by design.",
     "ctaProjects": "View projects",
     "ctaContact": "Send a message",

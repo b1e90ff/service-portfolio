@@ -381,6 +381,26 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn availability_shows_on_home_and_contact() {
+        for (path, line) in [
+            ("/de-DE", "Offen für Projekte und fachlichen Austausch"),
+            (
+                "/de-DE/contact",
+                "Offen für Projekte und fachlichen Austausch",
+            ),
+            ("/en-US", "Open to projects and technical discussions"),
+            (
+                "/en-US/contact",
+                "Open to projects and technical discussions",
+            ),
+        ] {
+            let (_, body) = get(test_app(), path).await;
+            let tag = format!(r#"<span class="tag tag-accent">{line}</span>"#);
+            assert_eq!(body.matches(&tag).count(), 1, "{path}");
+        }
+    }
+
+    #[tokio::test]
     async fn about_page_renders() {
         let (status, body) = get(test_app(), "/en-US/about").await;
         assert_eq!(status, StatusCode::OK);

@@ -25,6 +25,7 @@
   "hero": {
     "title": "Hi, ich bin Niklas.",
     "pageTitle": "Startseite",
+    "availability": "Offen für Projekte und fachlichen Austausch",
     "description": "Ich sorge dafür, dass Software nicht nur gebaut, sondern zuverlässig betrieben wird – mit durchdachter Architektur, automatisierten Plattformen und Security by Design.",
     "ctaProjects": "Projekte ansehen",
     "ctaContact": "Nachricht schreiben",

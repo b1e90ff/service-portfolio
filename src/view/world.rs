@@ -155,6 +155,14 @@ pub fn profile(m: &Messages, lead: &str) -> Markup {
     }
 }
 
+pub fn availability(m: &Messages) -> Markup {
+    html! {
+        div class="tags" {
+            span class="tag tag-accent" { (m.hero.availability) }
+        }
+    }
+}
+
 pub fn signposts(m: &Messages) -> String {
     let labels: Vec<String> = m
         .experience

@@ -138,6 +138,7 @@ pub struct Hero {
     pub title: String,
     #[serde(rename = "pageTitle")]
     pub page_title: String,
+    pub availability: String,
     pub description: String,
     #[serde(rename = "ctaProjects")]
     pub cta_projects: String,

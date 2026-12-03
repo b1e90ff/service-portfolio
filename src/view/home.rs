@@ -14,7 +14,8 @@ pub fn body(locale: &str, m: &Messages) -> Markup {
             p class="eyebrow" { (person.job_title) " · " (m.hero.location) }
             h1 tabindex="-1" { (first) " " span { (last) } }
             p class="intro-lead" { (m.hero.description) }
-            p class="intro-hint" { (m.world.intro) }
+            div class="mt-3 [@media(max-width:703px)_and_(max-height:340px)]:hidden [@media(max-width:599px)_and_(max-height:450px)]:hidden" { (world::availability(m)) }
+            p class="intro-hint [@media(max-height:540px)]:hidden" { (m.world.intro) }
             div class="intro-foot" { (world::footer(locale, m)) }
         }
     }
