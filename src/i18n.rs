@@ -650,6 +650,47 @@ mod tests {
     }
 
     #[test]
+    fn catalogue_texts_hold_no_banned_wording() {
+        const BANNED: [&str; 7] = [
+            "\u{2013}",
+            "\u{2014}",
+            "ß",
+            "zeitnah",
+            "promptly",
+            "shortly",
+            "Backend & Platform Engineering",
+        ];
+        fn banned(value: &serde_json::Value, path: &str, found: &mut Vec<String>) {
+            match value {
+                serde_json::Value::String(s) if BANNED.iter().any(|b| s.contains(b)) => {
+                    found.push(path.to_string());
+                }
+                serde_json::Value::Array(items) => {
+                    for (i, item) in items.iter().enumerate() {
+                        banned(item, &format!("{path}[{i}]"), found);
+                    }
+                }
+                serde_json::Value::Object(map) => {
+                    for (key, item) in map {
+                        banned(item, &format!("{path}.{key}"), found);
+                    }
+                }
+                _ => {}
+            }
+        }
+        for locale in ["en-US", "de-DE"] {
+            let raw = fs::read_to_string(Path::new(I18N_DIR).join(format!("{locale}.json")));
+            let mut catalogue: serde_json::Value = serde_json::from_str(&raw.unwrap()).unwrap();
+            let root = catalogue.as_object_mut().unwrap();
+            root.remove("impressum");
+            root.remove("privacy");
+            let mut found = Vec::new();
+            banned(&catalogue, locale, &mut found);
+            assert!(found.is_empty(), "{found:?}");
+        }
+    }
+
+    #[test]
     fn current_station_is_split_into_labelled_parts() {
         let expected = [
             (

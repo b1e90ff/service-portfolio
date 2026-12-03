@@ -317,7 +317,7 @@ mod tests {
         let (status, body) = get(test_app(), "/de-DE").await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains(r#"lang="de-DE""#));
-        assert!(body.contains("zuverlässig betrieben wird"));
+        assert!(body.contains("sicher und zuverlässig laufen"));
     }
 
     #[tokio::test]

@@ -9,11 +9,11 @@
       "experience": "Experience and tech stack: Java, Kubernetes, Cloud",
       "contact": "Contact: project inquiries and technical discussions"
     },
-    "description": "Niklas Tat – Senior Backend & Platform Engineer from Switzerland. Backend services, Kubernetes, CI/CD, cloud and security.",
+    "description": "Senior Backend & Platform Engineer from Switzerland: backend systems with Java and Rust, run securely on our own servers, Kubernetes and in the cloud.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
-      "description": "Backend & Platform Engineering"
+      "description": "Senior Backend & Platform Engineer"
     }
   },
   "navigation": {
@@ -26,7 +26,7 @@
     "title": "Hi, I'm Niklas.",
     "pageTitle": "Home",
     "availability": "Open to projects and technical discussions",
-    "description": "I make sure software isn't just built but runs reliably – with well-designed architecture, automated platforms and security by design.",
+    "description": "I build backend systems and keep them secure and reliable, on our own servers as well as in the cloud.",
     "ctaProjects": "View projects",
     "ctaContact": "Send a message",
     "currentlyAt": "Currently at",
@@ -38,27 +38,27 @@
     "aboutTitle": "About Me",
     "avatar": {
       "image": "/images/about/niklas_tat.webp",
-      "alt": "Niklas Tat – Senior Backend & Platform Engineer"
+      "alt": "Niklas Tat, Senior Backend & Platform Engineer"
     },
     "bio": {
       "title": "Niklas Tat",
-      "content": "Programming has been with me for as long as I can remember – first out of curiosity, now as my profession. For more than ten years I have been building backend systems and keeping them running reliably: designing services, breaking monoliths into microservices, automating deployments and setting up infrastructure that lets teams ship quickly and safely.",
+      "content": "Programming has been with me for as long as I can remember, first out of curiosity, now as a profession. For more than ten years I have been building backend systems, and I stay responsible after the release: from the first design through deployment and monitoring to the incident at three in the morning.",
       "highlights": [
-        "Security by design – from the architecture to the pipeline",
-        "Pragmatic and analytical: understand first, then build",
-        "Defining, simplifying and automating processes – recurring tasks end up in code",
-        "At home in distributed teams and productive remote work",
-        "Hands-on development, with AI agents as an additional tool"
+        "Hardening systems against attacks and keeping access under control, from architecture to pipeline",
+        "Understanding the problem first, then building the simplest solution",
+        "Defining, simplifying and automating processes: recurring tasks end up in code",
+        "Working remotely and in distributed teams is everyday routine for me",
+        "I write code myself and use AI agents where they save time, for example for code reviews and recurring tasks"
       ]
     },
     "approach": {
       "title": "My Approach",
-      "content": "Good systems are easy to operate. That is why I think about backend and platform together: clean code, automated tests and deployments, monitoring with meaningful alerting – and an architecture that grows with the requirements.",
+      "content": "Anyone who runs a system themselves builds it differently. That is why I think about backend and platform together: understandable code, automated tests and deployments, monitoring that reports only what matters, and as few moving parts as possible.",
       "principles": [
         { "title": "Maintainable code", "description": "Clear architecture, automated tests and documentation that is still accurate a year from now." },
         { "title": "Performance & scale", "description": "Systems that use resources efficiently and grow with increasing load." },
         { "title": "Reliable operations", "description": "Redundancy, monitoring and alerting so incidents surface before users notice them." },
-        { "title": "Automation", "description": "Recurring workflows as code – from CI/CD and releases to infrastructure." }
+        { "title": "Automation", "description": "Recurring workflows as code, from CI/CD and releases to infrastructure." }
       ]
     },
     "interests": {
@@ -79,22 +79,22 @@
       { "name": "Security", "skills": ["Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply chain security", "DDoS mitigation", "WAF", "Hardening"] },
       { "name": "AI & automation", "skills": ["Claude Code", "Claude API", "MCP", "AI agents", "Hindsight", "Local LLMs (Ollama)", "Automated code reviews", "Process automation"] }
     ],
-    "more": "…and much more – the list grows with every project."
+    "more": "…and much more: the list grows with every project."
   },
   "experience": {
     "title": "Experience",
     "items": [
       { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Present", "description": [{ "label": "Backend", "text": "Architecture and development of backend services in Java with Spring and Quarkus, gradually replacing the monolith with microservices." }, { "label": "Platform", "text": "Building and running the platform on our own servers, Google Cloud and Kubernetes: CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization." }, { "label": "Security", "text": "Responsible for security and compliance: defending against DDoS and other attacks, hardening infrastructure and pipelines, identities and access with Google Cloud IAM and Entra ID." }, { "label": "IT", "text": "Responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." }] },
       { "title": "Partner, Backend Developer & DevOps", "company": "ByteStudio UG", "start": "2017", "period": "2017 - 2022", "description": "As a partner: architecture and development of infrastructure, microservices and desktop and web applications. Process and test automation, operations and project planning." },
-      { "title": "Backend Developer", "company": "Freelancer", "start": "2015", "period": "2015 - 2022", "description": "Design and development of backend applications and infrastructure for various clients – including automation, maintenance and operations." }
+      { "title": "Backend Developer", "company": "Freelancer", "start": "2015", "period": "2015 - 2022", "description": "Design and development of backend applications and infrastructure for various clients, including automation, maintenance and operations." }
     ],
     "heading": "Stack & roles",
-    "description": "Tech stack and roles as a backend developer and platform engineer – from freelance projects to the platform behind Eventfrog AG.",
+    "description": "Roles and tech stack as a backend and platform engineer, from freelancing to my own company to the platform behind Eventfrog.",
     "rolesTitle": "Roles"
   },
   "projects": {
     "title": "Projects",
-    "description": "A selection of my work – production systems, open-source tools and side projects across backend, platform and infrastructure.",
+    "description": "What I have built: production systems, open-source tools and projects of my own, from the backend to a stratospheric balloon.",
     "viewLive": "View Live",
     "viewCode": "View Code",
     "viewDocs": "Documentation",
@@ -102,21 +102,21 @@
     "backToProjects": "Back to Projects",
     "technologiesTitle": "Technologies",
     "items": [
-      { "id": "eventfrog", "title": "Eventfrog", "description": "Digital event management and ticketing platform.", "extendedDescription": "Eventfrog is a digital event management and ticketing solution that simplifies the entire process from publishing an event to ticket sales and admission. The platform provides the infrastructure to efficiently handle events and ticket sales.", "technologies": [], "image": "/images/projects/eventfrog.webp", "liveUrl": "https://eventfrog.net", "statusLabel": "In Progress", "date": "2023-02-01" },
-      { "id": "service-teamspeak-bot", "title": "Teamspeak Bot", "description": "Admin bot for TeamSpeak servers: protects designated groups, creates support channels automatically and ships further admin tools.", "extendedDescription": "Java-based admin bot with a modular architecture. Features include: protecting designated groups from unauthorized access, a support-channel manager that dynamically creates temporary channels per request, automatic cleanup routines, and additional admin tools. Runs as a service on the TeamSpeak host and communicates over the server-query API.", "technologies": ["Java", "Gradle"], "image": "/images/projects/service-teamspeak-bot.webp", "codeUrl": "https://github.com/b1e90ff/service-teamspeak-bot", "statusLabel": "Completed", "date": "2022-09-28" },
-      { "id": "service-vogeez-authorization", "title": "Vogeez Authorization", "description": "OAuth2 authorization service for registering and authenticating users.", "extendedDescription": "Spring Boot-based OAuth2 server (Authorization Code & Client Credentials flows). Persistence with PostgreSQL via Hibernate, containerized with Docker, deployed to Kubernetes via Helm. Exposes endpoints for user registration, login, token issuing and token validation. Schema updates via Hibernate migrations, test coverage with JUnit and Mockito.", "technologies": ["Java", "Spring Boot", "Kubernetes", "Gradle", "Docker", "PostgreSQL", "Hibernate"], "image": "/images/projects/service-vogeez-authorization.webp", "codeUrl": "https://github.com/b1e90ff/service-vogeez-authorization", "statusLabel": "Completed", "date": "2022-10-18" },
-      { "id": "stratospheric-balloon", "title": "Stratospheric Balloon Project", "description": "Team project: a self-built probe rode a weather balloon into the upper stratosphere and captured footage of Earth's curvature.", "extendedDescription": "Together as a team, we sent a self-built probe into the stratosphere via weather balloon to collect video footage and measurement data. Earlier launch attempts sharpened our understanding of material resilience and system reliability. The final launch succeeded: the balloon reached the upper stratosphere, the probe recorded footage of Earth's curvature and the blackness of space. After an adventurous landing, we recovered the probe and all data intact. A formative experience in applied engineering, project planning, and resilience.", "technologies": [], "image": "/images/projects/stratospheric-balloon.webp", "statusLabel": "Completed", "date": "2017-06-26" },
-      { "id": "service-portfolio", "title": "Personal Portfolio Website", "description": "My personal portfolio – server-side rendered in Rust and a playground for new ideas.", "extendedDescription": "This portfolio is a Rust server-side rendered site built on Axum and Maud with a typed JSON translation catalogue, dynamically generated OpenGraph cards and a hardened multi-stage Docker image. It is published as a Helm chart whose version stays in lockstep with the binary via semantic-release. The interface is an archipelago of floating low-poly islands rendered with three.js and CC0 models by Kenney – with camera flights, switchable moods and two dogs at play.", "technologies": ["Rust", "Axum", "Maud", "Tailwind CSS", "Tokio", "Lettre", "Docker", "Helm"], "image": "/images/projects/service-portfolio.webp", "codeUrl": "https://github.com/b1e90ff/service-portfolio", "statusLabel": "Completed", "date": "2025-06-01" },
-      { "id": "lib-helm-charts", "title": "Helm Charts", "description": "Helm chart monorepo for Kubernetes infrastructure and services.", "extendedDescription": "Centralized monorepo for Helm charts that bundles infrastructure components and production services. Charts are linted, scanned, and published to an OCI registry through GitHub Actions pipelines. Simplifies Kubernetes deployment lifecycle management with consistent versioning, shared templates, and automated publishing. Acts as the single source of truth for all self-hosted cluster workloads.", "technologies": ["Helm", "Kubernetes", "OCI Registry", "GitHub Actions", "YAML"], "image": "/images/projects/lib-helm-charts.webp", "statusLabel": "Completed", "date": "2025-10-18" },
-      { "id": "action-semantic-release", "title": "Semantic Release Action", "description": "Composite GitHub Action for automated version management and release publishing using conventional commits.", "extendedDescription": "Composite GitHub Action that parses conventional commits, automatically computes SemVer versions, generates changelogs, and creates GitHub releases. Includes fine-tuned logic for major/minor/patch bumps with [skip ci] handling, optional branch protection, and configurable scopes. Used as the central release mechanism across multiple production repositories, replacing heavyweight Node-based solutions with a lean, transparent Bash/JS implementation.", "technologies": ["GitHub Actions", "Bash", "Node.js", "Conventional Commits", "SemVer"], "image": "/images/projects/action-semantic-release.webp", "codeUrl": "https://github.com/b1e90ff/action-semantic-release", "statusLabel": "Completed", "date": "2026-04-05" },
-      { "id": "action-helm-chart", "title": "Helm Chart Action", "description": "Composite GitHub Action for the Helm chart lifecycle — scanning, linting, and OCI registry publishing.", "extendedDescription": "GitHub Action that orchestrates the full Helm chart lifecycle in CI: static linting (helm lint, kubeval), vulnerability scanning, version bumping, packaging, and pushing to an OCI registry. Provides a uniform, declarative chart-publishing workflow across repositories and reduces chart pipelines to a single workflow step. Embedded in the Helm Repository monorepo and several service pipelines.", "technologies": ["GitHub Actions", "Helm", "Kubernetes", "OCI Registry", "Bash"], "image": "/images/projects/action-helm-chart.webp", "codeUrl": "https://github.com/b1e90ff/action-helm-chart", "statusLabel": "Completed", "date": "2026-04-05" }
+      { "id": "eventfrog", "title": "Eventfrog", "description": "Platform for events and ticketing in Switzerland, Germany and Austria.", "extendedDescription": "Platform for events and ticketing, from listing to admission. More than 100,000 organizers and 140,000 events in Switzerland, Germany and Austria (according to Eventfrog, Dec. 2026).", "technologies": [], "image": "/images/projects/eventfrog.webp", "liveUrl": "https://eventfrog.net", "statusLabel": "In Progress", "date": "2023-02-01" },
+      { "id": "service-teamspeak-bot", "title": "Teamspeak Bot", "description": "Java bot for TeamSpeak that monitors protected groups and creates support channels.", "extendedDescription": "Bot in Java that monitors protected groups, creates support channels on request and manages inactive users. An older project, now archived.", "technologies": ["Java"], "image": "/images/projects/service-teamspeak-bot.webp", "codeUrl": "https://github.com/b1e90ff/service-teamspeak-bot", "statusLabel": "Archived", "date": "2022-09-28" },
+      { "id": "service-vogeez-authorization", "title": "Vogeez Authorization", "description": "OAuth2 service with Spring Boot for registration, login and tokens.", "extendedDescription": "OAuth2 service with Spring Boot for registration, login and tokens, built with Jenkins and Docker and run on Kubernetes. An older project, now archived.", "technologies": ["Java", "Spring Boot", "OAuth 2.0", "Jenkins", "Docker", "Kubernetes"], "image": "/images/projects/service-vogeez-authorization.webp", "codeUrl": "https://github.com/b1e90ff/service-vogeez-authorization", "statusLabel": "Archived", "date": "2022-10-18" },
+      { "id": "stratospheric-balloon", "title": "Stratospheric Balloon Project", "description": "Self-built probe, carried by a weather balloon, that captured footage of the curvature of the Earth.", "extendedDescription": "As a team we sent a self-built probe into the upper stratosphere on a weather balloon. After several failed attempts it delivered footage of the curvature of the Earth, and we were able to recover it along with its data.", "technologies": [], "image": "/images/projects/stratospheric-balloon.webp", "statusLabel": "Completed", "date": "2017-06-26" },
+      { "id": "service-portfolio", "title": "Personal Portfolio Website", "description": "This website, server-side rendered in Rust with Axum and Maud.", "extendedDescription": "This website: server-side rendered in Rust with Axum and Maud, the island world in three.js. Preview images for shared links are generated on the server, and the site is delivered as a container and Helm chart.", "technologies": ["Rust", "Axum", "Maud", "three.js", "Docker", "Helm"], "image": "/images/projects/service-portfolio.webp", "codeUrl": "https://github.com/b1e90ff/service-portfolio", "statusLabel": "In Progress", "date": "2025-06-01" },
+      { "id": "lib-helm-charts", "title": "Helm Charts", "description": "Helm charts for my own Kubernetes cluster, from Istio and PostgreSQL to web services.", "extendedDescription": "Collection of the Helm charts for my own Kubernetes cluster, from Istio and PostgreSQL to the generic chart for web services. Each chart has its own version.", "technologies": ["Helm", "Kubernetes", "Istio", "PostgreSQL"], "image": "/images/projects/lib-helm-charts.webp", "statusLabel": "Completed", "date": "2025-10-18" },
+      { "id": "action-semantic-release", "title": "Semantic Release Action", "description": "GitHub Action for automated releases from Conventional Commits, also for monorepos and Helm charts.", "extendedDescription": "GitHub Action that creates the version, changelog, Git tag and release from Conventional Commits. It builds on semantic-release and supports protected branches and monorepos with a separate version per module, including Helm charts without a package.json.", "technologies": ["GitHub Actions", "semantic-release", "Conventional Commits", "SemVer"], "image": "/images/projects/action-semantic-release.webp", "codeUrl": "https://github.com/b1e90ff/action-semantic-release", "statusLabel": "Completed", "date": "2026-04-05" },
+      { "id": "action-helm-chart", "title": "Helm Chart Action", "description": "GitHub Action that checks Helm charts and publishes them to an OCI registry.", "extendedDescription": "GitHub Action for Helm charts: finds the charts in a repo, checks them with helm lint and helm template and publishes them to an OCI registry.", "technologies": ["GitHub Actions", "Helm", "OCI Registry"], "image": "/images/projects/action-helm-chart.webp", "codeUrl": "https://github.com/b1e90ff/action-helm-chart", "statusLabel": "Completed", "date": "2026-04-05" }
     ],
     "heading": "Selected work"
   },
   "contact": {
     "title": "Contact",
-    "description": "Get in touch about backend development, platform engineering, DevOps or cloud – I reply promptly.",
-    "intro": "Have a project in mind or need support with backend, platform or cloud? Project inquiries and technical exchange are welcome – I'll get back to you shortly.",
+    "description": "Write to me if you are planning a project, need someone for your team or want to discuss technical topics.",
+    "intro": "Planning a project, need someone for your team or want to discuss technical topics? Write to me. A first conversation comes with no obligation.",
     "channelHeading": "Or directly",
     "form": {
       "name": "Name",
@@ -125,7 +125,7 @@
       "message": "Message",
       "send": "Send message",
       "sending": "Sending …",
-      "success": "Thanks for your message! I'll get back to you shortly.",
+      "success": "Thanks for your message! I'll get back to you.",
       "error": "Your message couldn't be sent. Please try again or email me directly."
     },
     "heading": "Write to me"
@@ -162,25 +162,25 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Senior Backend & Platform Engineer from Switzerland. I build backend services, break monoliths into microservices and build the platform behind them – CI/CD, Kubernetes, cloud, monitoring and security.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
-    "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projects, experience and contact – backend, platform, cloud and DevOps." },
-    "portfolio": { "name": "Portfolio | Backend & Platform Engineering", "description": "A curated collection of projects demonstrating my competencies: From modernizing monolithic applications to microservices, building scalable API platforms, to implementing end-to-end automation and observability solutions.", "dateCreated": "2025-06-10", "genre": "Technical Portfolio", "about": ["Backend Development", "Platform Engineering", "DevOps", "System Architecture", "Microservices & API Design", "Cloud Architecture", "CI/CD Automation", "Kubernetes & Docker", "Observability", "Security by Design"] }
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "I am a Senior Backend & Platform Engineer from Switzerland and have been programming professionally for over ten years. I build backend systems with Java and Rust, run them on our own servers, Kubernetes and in the cloud, and secure them against attacks. I simplify and automate recurring processes.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
+    "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projects, experience and contact details of Niklas Tat, Senior Backend & Platform Engineer." },
+    "portfolio": { "name": "Portfolio | Senior Backend & Platform Engineer", "description": "Selected projects by Niklas Tat from backend development, platform, automation and infrastructure.", "dateCreated": "2025-06-10", "genre": "Technical Portfolio", "about": ["Backend Development", "Platform Engineering", "DevOps", "System Architecture", "Microservices & API Design", "Cloud Architecture", "CI/CD Automation", "Kubernetes & Docker", "Observability"] }
   },
   "notfound": {
     "title": "This path leads nowhere",
-    "message": "This path doesn't exist – maybe a typo sneaked into the URL.",
+    "message": "This path doesn't exist. Maybe a typo sneaked into the URL.",
     "back": "Back to start",
     "eyebrow": "Lost?"
   },
   "basecamp": {
     "pageTitle": "Basecamp",
-    "description": "Who I am and what I build – backend services and the platform they run on.",
+    "description": "Who I am and what I build: backend systems and the platform they run on.",
     "focusTitle": "Focus areas",
     "focus": [
-      { "title": "Backend services", "description": "APIs and services in Java and Rust – cleanly scoped, tested and documented." },
+      { "title": "Backend services", "description": "APIs and services in Java and Rust, cleanly scoped, tested and documented." },
       { "title": "Platform & CI/CD", "description": "Kubernetes, Helm and pipelines that let teams ship quickly and safely." },
-      { "title": "Cloud & infrastructure", "description": "Google Cloud, Hetzner and Cloudflare – set up reproducibly as code." },
-      { "title": "Security & operations", "description": "Security by design, monitoring and alerting so systems run reliably." }
+      { "title": "Servers & cloud", "description": "Our own servers, Google Cloud and Hetzner, set up as code and reproducible at any time." },
+      { "title": "Security & operations", "description": "Hardening, defense against attacks, monitoring and on-call, so systems run securely and incidents are fixed quickly." }
     ]
   },
   "world": {
