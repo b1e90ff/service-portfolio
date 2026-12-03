@@ -23,7 +23,7 @@
     "languageShort": "EN"
   },
   "hero": {
-    "title": "Hi, I'm Niklas.",
+    "title": "Hi, I'm Niklas Tat.",
     "pageTitle": "Home",
     "availability": "Open to projects and technical discussions",
     "description": "I build backend systems and keep them secure and reliable, on our own servers as well as in the cloud.",
@@ -84,7 +84,7 @@
   "experience": {
     "title": "Experience",
     "items": [
-      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Present", "description": [{ "label": "Backend", "text": "Architecture and development of backend services in Java with Spring and Quarkus, gradually replacing the monolith with microservices." }, { "label": "Platform", "text": "Building and running the platform on our own servers, Google Cloud and Kubernetes: CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization." }, { "label": "Security", "text": "Responsible for security and compliance: defending against DDoS and other attacks, hardening infrastructure and pipelines, identities and access with Google Cloud IAM and Entra ID." }, { "label": "IT", "text": "Responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." }] },
+      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Present", "description": [{ "label": "Backend", "text": "Architecture and development of backend services in Java with Spring and Quarkus as part of a team, evolving towards microservices." }, { "label": "Platform", "text": "Architecture, scaling and operation of the platform on our own servers, Google Cloud and Kubernetes: migration from GitLab to GitHub, CI/CD with GitHub Actions, build and release automation, automated code reviews with AI, load tests, logging, monitoring, alerting, on-call and incident resolution, MySQL and Solr including migrations, cost optimization." }, { "label": "Security", "text": "Responsible for security and compliance: protecting against DDoS and other attacks, hardening infrastructure and pipelines, identities and access." }, { "label": "IT", "text": "Responsible for the entire IT infrastructure, including Microsoft 365 and employee workstations." }] },
       { "title": "Partner, Backend Developer & DevOps", "company": "ByteStudio UG", "start": "2017", "period": "2017 - 2022", "description": "As a partner: architecture and development of infrastructure, microservices and desktop and web applications. Process and test automation, operations and project planning." },
       { "title": "Backend Developer", "company": "Freelancer", "start": "2015", "period": "2015 - 2022", "description": "Design and development of backend applications and infrastructure for various clients, including automation, maintenance and operations." }
     ],

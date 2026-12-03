@@ -708,18 +708,51 @@ mod tests {
             (
                 "de-DE",
                 [
-                    ("Backend", &["Spring und Quarkus"][..]),
-                    ("Plattform", &["auf eigenen Servern"]),
-                    ("Security", &["DDoS", "Härtung", "Identitäten und Zugriffe"]),
+                    (
+                        "Backend",
+                        &["Spring und Quarkus im Team", "hin zu Microservices."][..],
+                    ),
+                    (
+                        "Plattform",
+                        &[
+                            "Architektur, Skalierung und Betrieb",
+                            "auf eigenen Servern",
+                            "von GitLab zu GitHub, CI/CD mit GitHub Actions, Build- und Release-Automatisierung,",
+                        ],
+                    ),
+                    (
+                        "Security",
+                        &["Schutz vor DDoS", "Härtung", "Identitäten und Zugriffe"],
+                    ),
                     ("IT", &["Verantwortung für"]),
                 ],
             ),
             (
                 "en-US",
                 [
-                    ("Backend", &["Spring and Quarkus"][..]),
-                    ("Platform", &["on our own servers"]),
-                    ("Security", &["DDoS", "hardening", "identities and access"]),
+                    (
+                        "Backend",
+                        &[
+                            "Spring and Quarkus as part of a team",
+                            "towards microservices.",
+                        ][..],
+                    ),
+                    (
+                        "Platform",
+                        &[
+                            "Architecture, scaling and operation",
+                            "on our own servers",
+                            "from GitLab to GitHub, CI/CD with GitHub Actions, build and release automation,",
+                        ],
+                    ),
+                    (
+                        "Security",
+                        &[
+                            "protecting against DDoS",
+                            "hardening",
+                            "identities and access",
+                        ],
+                    ),
                     ("IT", &["Responsible for"]),
                 ],
             ),
@@ -735,6 +768,9 @@ mod tests {
                 assert_eq!(part.label, label, "{locale}");
                 for phrase in phrases {
                     assert!(part.text.contains(phrase), "{locale} {label}: {phrase}");
+                }
+                for dropped in ["Entra", "IAM", "onolith"] {
+                    assert!(!part.text.contains(dropped), "{locale} {label}: {dropped}");
                 }
             }
             for other in &items[1..] {
