@@ -2,6 +2,13 @@
   "metadata": {
     "title": "",
     "titleTemplate": "%s | Niklas Tat",
+    "titles": {
+      "home": "Niklas Tat | Senior Backend & Platform Engineer, Switzerland",
+      "projects": "Projects: Backend, Kubernetes, Rust",
+      "about": "About me: Senior Backend & Platform Engineer",
+      "experience": "Experience and tech stack: Java, Kubernetes, Cloud",
+      "contact": "Contact: project inquiries and technical discussions"
+    },
     "description": "Niklas Tat – Senior Backend & Platform Engineer from Switzerland. Backend services, Kubernetes, CI/CD, cloud and security.",
     "manifest": {
       "name": "tat.systems",

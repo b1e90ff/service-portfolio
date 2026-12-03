@@ -321,6 +321,66 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn pages_carry_their_own_title_per_locale() {
+        for (path, title) in [
+            (
+                "/de-DE",
+                "Niklas Tat | Senior Backend &amp; Platform Engineer, Schweiz",
+            ),
+            (
+                "/en-US",
+                "Niklas Tat | Senior Backend &amp; Platform Engineer, Switzerland",
+            ),
+            (
+                "/de-DE/projects",
+                "Projekte: Backend, Kubernetes, Rust | Niklas Tat",
+            ),
+            (
+                "/en-US/projects",
+                "Projects: Backend, Kubernetes, Rust | Niklas Tat",
+            ),
+            (
+                "/de-DE/about",
+                "Über mich: Senior Backend &amp; Platform Engineer | Niklas Tat",
+            ),
+            (
+                "/en-US/about",
+                "About me: Senior Backend &amp; Platform Engineer | Niklas Tat",
+            ),
+            (
+                "/de-DE/experience",
+                "Erfahrung und Tech-Stack: Java, Kubernetes, Cloud | Niklas Tat",
+            ),
+            (
+                "/en-US/experience",
+                "Experience and tech stack: Java, Kubernetes, Cloud | Niklas Tat",
+            ),
+            (
+                "/de-DE/contact",
+                "Kontakt: Projektanfragen und fachlicher Austausch | Niklas Tat",
+            ),
+            (
+                "/en-US/contact",
+                "Contact: project inquiries and technical discussions | Niklas Tat",
+            ),
+        ] {
+            let (status, body) = get(test_app(), path).await;
+            assert_eq!(status, StatusCode::OK, "{path}");
+            assert!(body.contains(&format!("<title>{title}</title>")), "{path}");
+            for name in [r#"property="og:title""#, r#"name="twitter:title""#] {
+                let meta = format!(r#"<meta {name} content="{title}">"#);
+                assert!(body.contains(&meta), "{path}: {name}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn project_titles_keep_the_site_suffix() {
+        let (_, body) = get(test_app(), "/de-DE/projects/eventfrog").await;
+        assert!(body.contains("<title>Eventfrog | Niklas Tat</title>"));
+    }
+
+    #[tokio::test]
     async fn about_page_renders() {
         let (status, body) = get(test_app(), "/en-US/about").await;
         assert_eq!(status, StatusCode::OK);

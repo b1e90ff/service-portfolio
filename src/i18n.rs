@@ -102,7 +102,17 @@ pub struct Metadata {
     #[serde(rename = "titleTemplate")]
     pub title_template: String,
     pub description: String,
+    pub titles: PageTitles,
     pub manifest: ManifestStrings,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PageTitles {
+    pub home: String,
+    pub projects: String,
+    pub about: String,
+    pub experience: String,
+    pub contact: String,
 }
 
 #[derive(Debug, Deserialize)]

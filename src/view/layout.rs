@@ -47,6 +47,19 @@ impl<'a> Page<'a> {
         description: impl Into<String>,
         body: Markup,
     ) -> Self {
+        let title = templated(&messages.metadata.title_template, &title.into());
+        Self::with_full_title(state, locale, messages, path, title, description, body)
+    }
+
+    pub fn with_full_title(
+        state: &'a AppState,
+        locale: &'a str,
+        messages: &'a Messages,
+        path: &'a str,
+        title: impl Into<String>,
+        description: impl Into<String>,
+        body: Markup,
+    ) -> Self {
         Self {
             state,
             locale,
@@ -76,7 +89,6 @@ pub fn layout(p: Page<'_>) -> Markup {
         .map(|l| I18n::og_locale(l))
         .collect();
     let alternates = alternate_links(p.state, p.path);
-    let templated_title = templated(&p.messages.metadata.title_template, &p.title);
     let keywords_str = keywords::comma_separated(p.locale);
     let og_image_url = p
         .og_image
@@ -100,7 +112,7 @@ pub fn layout(p: Page<'_>) -> Markup {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
-                title { (templated_title) }
+                title { (p.title) }
                 meta name="description" content=(p.description);
                 meta name="keywords" content=(keywords_str);
                 meta name="format-detection" content="telephone=no, address=no, email=no";
@@ -116,7 +128,7 @@ pub fn layout(p: Page<'_>) -> Markup {
                 meta property="og:type" content=(p.og_type);
                 meta property="og:url" content=(canonical);
                 meta property="og:site_name" content=(p.messages.structured_data.person.name);
-                meta property="og:title" content=(templated_title);
+                meta property="og:title" content=(p.title);
                 meta property="og:description" content=(p.description);
                 meta property="og:locale" content=(og_locale);
                 meta property="og:image" content=(og_image_url);
@@ -126,7 +138,7 @@ pub fn layout(p: Page<'_>) -> Markup {
                     meta property="og:locale:alternate" content=(alt);
                 }
                 meta name="twitter:card" content="summary_large_image";
-                meta name="twitter:title" content=(templated_title);
+                meta name="twitter:title" content=(p.title);
                 meta name="twitter:description" content=(p.description);
                 meta name="twitter:image" content=(og_image_url);
 
