@@ -15,6 +15,7 @@ pub fn body(locale: &str, m: &Messages) -> Markup {
     };
     let social = &m.social;
     let content = html! {
+        (world::availability(m))
         p class="lead" { (m.contact.intro) }
         (form(m))
         h2 class="section-title" { (m.contact.channel_heading) }

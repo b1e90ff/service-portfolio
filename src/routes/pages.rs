@@ -20,12 +20,12 @@ const RENAMED_PROJECTS: &[(&str, &str)] = &[
 
 pub async fn home(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
     let m = ctx.messages.as_ref();
-    let mut page = Page::new(
+    let mut page = Page::with_full_title(
         &state,
         &ctx.locale,
         m,
         "",
-        m.hero.page_title.clone(),
+        m.metadata.titles.home.clone(),
         m.hero.description.clone(),
         view::home::body(&ctx.locale, m),
     );
@@ -58,7 +58,7 @@ pub async fn experience(State(state): State<AppState>, ctx: LocaleCtx) -> Markup
         &ctx.locale,
         m,
         Island::Experience.path(),
-        m.experience.title.clone(),
+        m.metadata.titles.experience.clone(),
         m.experience.description.clone(),
         view::experience::body(&ctx.locale, m),
     );
@@ -74,7 +74,7 @@ pub async fn about(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
         &ctx.locale,
         m,
         Island::About.path(),
-        m.about.about_title.clone(),
+        m.metadata.titles.about.clone(),
         m.about.bio.content.clone(),
         view::about::body(&ctx.locale, m),
     );
@@ -91,7 +91,7 @@ pub async fn contact(State(state): State<AppState>, ctx: LocaleCtx) -> Markup {
         &ctx.locale,
         m,
         Island::Contact.path(),
-        m.contact.title.clone(),
+        m.metadata.titles.contact.clone(),
         m.contact.description.clone(),
         view::contact::body(&ctx.locale, m),
     );
@@ -107,7 +107,7 @@ pub async fn projects_list(State(state): State<AppState>, ctx: LocaleCtx) -> Mar
         &ctx.locale,
         m,
         Island::Projects.path(),
-        m.projects.title.clone(),
+        m.metadata.titles.projects.clone(),
         m.projects.description.clone(),
         view::projects::list_body(&ctx.locale, m),
     );

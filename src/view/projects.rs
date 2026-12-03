@@ -130,7 +130,7 @@ pub fn detail_extra_schemas(
 fn project_card(locale: &str, m: &Messages, p: &ProjectItem) -> Markup {
     html! {
         a class="card project" href=(format!("/{locale}/projects/{}", p.id)) data-nav
-          aria-label=(format!("{} – {}", p.title, m.projects.view_details)) {
+          aria-label=(format!("{}: {}", p.title, m.projects.view_details)) {
             img src=(asset(&p.image)) alt="" width="224" height="152" loading="lazy" decoding="async";
             div {
                 h2 { (p.title) }
@@ -225,6 +225,13 @@ mod tests {
             .find(|v| v["@type"] == "ItemList")
             .expect("ItemList present");
         assert!(!list["itemListElement"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn card_label_joins_title_and_action_with_a_colon() {
+        let m = crate::fixtures::messages("de-DE");
+        let html = list_body("de-DE", &m).into_string();
+        assert!(html.contains(r#"aria-label="Title fx-mid: Details ansehen""#));
     }
 
     fn ids_in_order(haystack: &str, needle_prefix: &str, ids: &[&str]) -> bool {

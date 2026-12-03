@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum_client_ip::ClientIpSource;
 
 use crate::config::Settings;
-use crate::i18n::{ExperienceItem, I18N_DIR, I18n, Messages, ProjectItem};
+use crate::i18n::{ExperienceItem, I18N_DIR, I18n, Messages, ProjectItem, StationText};
 use crate::ordering::sort_newest_first;
 use crate::state::AppState;
 
@@ -34,7 +34,7 @@ fn station(company: &str, start: &str, period: &str) -> ExperienceItem {
         company: company.into(),
         start: start.into(),
         period: period.into(),
-        description: "Work".into(),
+        description: StationText::Text("Work".into()),
     }
 }
 
