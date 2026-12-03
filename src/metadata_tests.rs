@@ -140,25 +140,64 @@ fn site_nodes(state: &AppState, locale: &str, m: &Messages) -> Vec<Value> {
     ]
 }
 
+type ContentPage<'a> = (&'static str, &'static str, &'a str, &'a str);
+
+fn content_pages(m: &Messages) -> [ContentPage<'_>; 7] {
+    let (basecamp, about, experience) = (&m.basecamp, &m.about, &m.experience);
+    let (projects, contact) = (&m.projects, &m.contact);
+    let (privacy, impressum) = (&m.privacy, &m.impressum);
+    [
+        (
+            "/basecamp",
+            "ProfilePage",
+            &basecamp.page_title,
+            &basecamp.description,
+        ),
+        (
+            "/about",
+            "AboutPage",
+            &about.about_title,
+            &about.description,
+        ),
+        (
+            "/experience",
+            "WebPage",
+            &experience.title,
+            &experience.description,
+        ),
+        (
+            "/projects",
+            "CollectionPage",
+            &projects.title,
+            &projects.description,
+        ),
+        (
+            "/contact",
+            "ContactPage",
+            &contact.title,
+            &contact.description,
+        ),
+        ("/privacy", "WebPage", &privacy.title, &privacy.description),
+        (
+            "/impressum",
+            "WebPage",
+            &impressum.title,
+            &impressum.description,
+        ),
+    ]
+}
+
 #[tokio::test]
 async fn every_page_carries_the_site_nodes_and_its_own() {
     let state = live_state();
     for locale in LOCALES {
         let m = state.i18n.get(locale);
         let home = (m.navigation.home.as_str(), "");
-        let pages = [
-            ("/basecamp", "ProfilePage", &m.basecamp.page_title),
-            ("/about", "AboutPage", &m.about.about_title),
-            ("/experience", "WebPage", &m.experience.title),
-            ("/projects", "CollectionPage", &m.projects.title),
-            ("/contact", "ContactPage", &m.contact.title),
-            ("/privacy", "WebPage", &m.privacy.title),
-            ("/impressum", "WebPage", &m.impressum.title),
-        ];
-        for (path, page_type, name) in pages {
+        for (path, page_type, name, description) in content_pages(&m) {
             let page = Rendered::get(locale, path).await;
+            assert_eq!(page.description(), description, "{}", page.path);
             let crumb = if path == "/about" {
-                &m.navigation.about
+                m.navigation.about.as_str()
             } else {
                 name
             };
@@ -168,7 +207,7 @@ async fn every_page_carries_the_site_nodes_and_its_own() {
                 locale,
                 path,
                 name,
-                &page.description(),
+                description,
                 page_type,
             ));
             expected.push(schema::breadcrumb(&state, locale, &[home, (crumb, path)]));
@@ -193,7 +232,7 @@ async fn the_home_page_adds_the_portfolio() {
             locale,
             "",
             &m.hero.page_title,
-            &page.description(),
+            &m.metadata.description,
             "WebPage",
         ));
         let home = (m.navigation.home.as_str(), "");
@@ -208,6 +247,7 @@ async fn a_missing_page_carries_only_the_site_nodes() {
     for locale in LOCALES {
         let m = state.i18n.get(locale);
         let page = Rendered::get(locale, "/missing").await;
+        assert_eq!(page.description(), m.notfound.message, "{locale}");
         assert_eq!(page.nodes(), site_nodes(&state, locale, &m), "{locale}");
     }
 }
@@ -239,6 +279,7 @@ async fn every_project_page_credits_the_work_to_the_person() {
         for project in &m.projects.items {
             let path = format!("/projects/{}", project.id);
             let page = Rendered::get(locale, &path).await;
+            assert_eq!(page.description(), project.description, "{}", page.path);
             let url = format!("https://example.test{}", page.path);
             let crumbs = [
                 (m.navigation.home.as_str(), ""),
@@ -251,7 +292,7 @@ async fn every_project_page_credits_the_work_to_the_person() {
                 locale,
                 &path,
                 &project.title,
-                &page.description(),
+                &project.description,
                 "WebPage",
             ));
             expected.push(schema::breadcrumb(&state, locale, &crumbs));
