@@ -651,18 +651,30 @@ mod tests {
 
     #[test]
     fn catalogue_texts_hold_no_banned_wording() {
-        const BANNED: [&str; 7] = [
+        const BANNED: [&str; 12] = [
             "\u{2013}",
             "\u{2014}",
             "ß",
             "zeitnah",
             "promptly",
             "shortly",
-            "Backend & Platform Engineering",
+            "security by design",
+            "pragmatisch und analytisch",
+            "pragmatic and analytical",
+            "remote-arbeit",
+            "productive remote work",
+            "backend & platform engineering",
         ];
+        fn is_banned(text: &str) -> bool {
+            let text = text.to_lowercase();
+            let count = |needle: &str| text.matches(needle).count();
+            BANNED.iter().any(|b| text.contains(b))
+                || count("backend & platform engineer")
+                    > count("senior backend & platform engineer")
+        }
         fn banned(value: &serde_json::Value, path: &str, found: &mut Vec<String>) {
             match value {
-                serde_json::Value::String(s) if BANNED.iter().any(|b| s.contains(b)) => {
+                serde_json::Value::String(s) if is_banned(s) => {
                     found.push(path.to_string());
                 }
                 serde_json::Value::Array(items) => {
