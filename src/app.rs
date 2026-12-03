@@ -1,8 +1,12 @@
 use std::time::Duration;
 
 use axum::Router;
-use axum::http::header::{CACHE_CONTROL, REFERRER_POLICY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS};
-use axum::http::{HeaderName, HeaderValue, StatusCode};
+use axum::extract::State;
+use axum::http::header::{
+    CACHE_CONTROL, REFERRER_POLICY, VARY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS,
+};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode, Uri};
+use axum::response::{IntoResponse, Redirect};
 use axum::routing::{get, post};
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::compression::CompressionLayer;
@@ -13,6 +17,7 @@ use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::{DefaultMakeSpan, TraceLayer};
 use tracing::Level;
 
+use crate::locale::preferred_locale;
 use crate::routes::{api, pages, seo};
 use crate::state::AppState;
 use crate::view::world::Island;
@@ -21,12 +26,12 @@ pub fn router(state: AppState) -> Router {
     let client_ip_source = state.settings.client_ip_source.clone();
     let mut pages_router = Router::new()
         .route("/healthz", get(health))
-        .route("/", get(root_redirect))
         .route("/api/health", get(api::health))
         .route("/api/contact", post(api::contact))
         .route("/sitemap.xml", get(seo::sitemap))
         .route("/robots.txt", get(seo::robots))
-        .route("/site.webmanifest", get(seo::manifest));
+        .route("/site.webmanifest", get(seo::manifest))
+        .merge(language_redirects());
 
     // Register locale-prefixed routes per configured locale rather than via a
     // single `/{locale}` wildcard. The wildcard variant collides with static
@@ -49,10 +54,7 @@ pub fn router(state: AppState) -> Router {
                 &island_route(&prefix, Island::Projects),
                 get(pages::projects_list),
             )
-            .route(
-                &format!("{prefix}/projects/{{id}}"),
-                get(pages::project_detail),
-            )
+            .route(&project_route(&prefix), get(pages::project_detail))
             .route(&island_route(&prefix, Island::Contact), get(pages::contact))
             .route(
                 &format!("{prefix}/opengraph-image"),
@@ -131,8 +133,27 @@ pub fn router(state: AppState) -> Router {
         .layer(TraceLayer::new_for_http().make_span_with(DefaultMakeSpan::new().level(Level::INFO)))
 }
 
+fn language_redirects() -> Router<AppState> {
+    let mut router = Router::new()
+        .route("/", get(redirect_to_language))
+        .route(&project_route(""), get(redirect_to_language));
+    for island in [
+        Island::Projects,
+        Island::About,
+        Island::Experience,
+        Island::Contact,
+    ] {
+        router = router.route(&island_route("", island), get(redirect_to_language));
+    }
+    router
+}
+
 fn island_route(prefix: &str, island: Island) -> String {
     format!("{prefix}{}", island.path())
+}
+
+fn project_route(prefix: &str) -> String {
+    format!("{}/{{id}}", island_route(prefix, Island::Projects))
 }
 
 fn serve_dir(path: &str) -> ServeDir {
@@ -165,10 +186,31 @@ async fn health() -> &'static str {
     "ok"
 }
 
-async fn root_redirect(
-    axum::extract::State(state): axum::extract::State<AppState>,
-) -> axum::response::Redirect {
-    axum::response::Redirect::permanent(&format!("/{}", state.settings.default_locale))
+async fn redirect_to_language(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> impl IntoResponse {
+    let path = uri.path().trim_end_matches('/');
+    let locale = preferred_locale(&state, &headers);
+    let target = match uri.query() {
+        Some(query) => format!("/{locale}{path}?{query}"),
+        None => format!("/{locale}{path}"),
+    };
+    let location = percent_encode_non_ascii(&target);
+    ([(VARY, "Accept-Language")], Redirect::temporary(&location))
+}
+
+fn percent_encode_non_ascii(target: &str) -> String {
+    let mut out = String::with_capacity(target.len());
+    for byte in target.bytes() {
+        if byte.is_ascii() {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -195,10 +237,13 @@ mod tests {
     }
 
     fn test_app_with(client_ip_source: ClientIpSource) -> Router {
-        let settings = Settings {
+        app_for(Settings {
             client_ip_source,
             ..crate::fixtures::settings()
-        };
+        })
+    }
+
+    fn app_for(settings: Settings) -> Router {
         let i18n = I18n::load(&settings.locales, &settings.default_locale).unwrap();
         router(AppState::new(settings, i18n))
     }
@@ -292,14 +337,216 @@ mod tests {
         assert_eq!(body, "ok");
     }
 
-    #[tokio::test]
-    async fn root_redirects_to_default_locale() {
+    async fn redirect(path: &str, accept: &[&str]) -> (StatusCode, Option<String>, Option<String>) {
+        let req = accept
+            .iter()
+            .fold(Request::builder().uri(path), |req, value| {
+                req.header("accept-language", *value)
+            });
         let res = test_app()
-            .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+            .oneshot(req.body(Body::empty()).unwrap())
             .await
             .unwrap();
-        assert_eq!(res.status(), StatusCode::PERMANENT_REDIRECT);
-        assert_eq!(res.headers()["location"], "/en-US");
+        let header = |name: &str| {
+            res.headers()
+                .get(name)
+                .map(|v| v.to_str().unwrap().to_string())
+        };
+        (res.status(), header("location"), header("vary"))
+    }
+
+    #[tokio::test]
+    async fn language_free_paths_redirect_by_accept_language() {
+        for (accept, locale) in [
+            (vec![], "en-US"),
+            (vec!["de"], "de-DE"),
+            (vec!["fr, de;q=0.5"], "de-DE"),
+            (vec!["de;q=0"], "en-US"),
+            (vec!["fr", "de"], "de-DE"),
+        ] {
+            for (path, rest) in [
+                ("/", ""),
+                ("/projects", "/projects"),
+                ("/projects/service-portfolio", "/projects/service-portfolio"),
+                ("/about", "/about"),
+                ("/experience", "/experience"),
+                ("/contact", "/contact"),
+            ] {
+                let (status, location, vary) = redirect(path, &accept).await;
+                assert_eq!(status, StatusCode::TEMPORARY_REDIRECT, "{accept:?} {path}");
+                assert_eq!(
+                    location,
+                    Some(format!("/{locale}{rest}")),
+                    "{accept:?} {path}"
+                );
+                assert_eq!(vary.as_deref(), Some("Accept-Language"), "{path}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn language_free_paths_fall_back_to_the_default_locale() {
+        let app = app_for(Settings {
+            default_locale: "de-DE".into(),
+            ..crate::fixtures::settings()
+        });
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/about")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.headers()["location"], "/de-DE/about");
+    }
+
+    #[tokio::test]
+    async fn language_choice_follows_the_configured_locales() {
+        let app = app_for(Settings {
+            locales: vec!["de-DE".into()],
+            default_locale: "de-DE".into(),
+            ..crate::fixtures::settings()
+        });
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/about")
+                    .header("accept-language", "en")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.headers()["location"], "/de-DE/about");
+    }
+
+    #[tokio::test]
+    async fn non_ascii_accept_language_counts_as_absent() {
+        let req = Request::builder()
+            .uri("/about")
+            .header("accept-language", &b"de\xff"[..])
+            .body(Body::empty())
+            .unwrap();
+        let res = test_app().oneshot(req).await.unwrap();
+        assert_eq!(res.headers()["location"], "/en-US/about");
+    }
+
+    #[tokio::test]
+    async fn language_redirect_keeps_the_query() {
+        let (status, location, _) = redirect("/projects?ref=x&a=b", &["de"]).await;
+        assert_eq!(status, StatusCode::TEMPORARY_REDIRECT);
+        assert_eq!(location.as_deref(), Some("/de-DE/projects?ref=x&a=b"));
+        let (_, location, _) = redirect("/?ref=x", &[]).await;
+        assert_eq!(location.as_deref(), Some("/en-US?ref=x"));
+    }
+
+    #[tokio::test]
+    async fn language_redirect_location_stays_ascii() {
+        for (raw, location) in [
+            ("/projects/ä", "/de-DE/projects/%C3%A4"),
+            ("/about?ä", "/de-DE/about?%C3%A4"),
+            ("/projects/%C3%A4?q=%E4", "/de-DE/projects/%C3%A4?q=%E4"),
+        ] {
+            let req = Request::builder()
+                .uri(raw.as_bytes())
+                .header("accept-language", "de")
+                .body(Body::empty())
+                .unwrap();
+            let res = test_app().oneshot(req).await.unwrap();
+            assert_eq!(res.headers()["location"], location, "{raw}");
+        }
+    }
+
+    #[tokio::test]
+    async fn language_redirect_never_leaves_the_site() {
+        for id in [
+            "%2F%2Fevil.example",
+            "..",
+            "%2e%2e",
+            "%5C%5Cevil.example",
+            "a%3Fb",
+        ] {
+            let (status, location, _) = redirect(&format!("/projects/{id}"), &["de"]).await;
+            assert_eq!(status, StatusCode::TEMPORARY_REDIRECT, "{id}");
+            assert_eq!(location, Some(format!("/de-DE/projects/{id}")), "{id}");
+        }
+    }
+
+    #[tokio::test]
+    async fn addresses_with_a_language_or_outside_the_list_are_not_redirected() {
+        for path in [
+            "/de-DE/about",
+            "/en-US/projects/service-portfolio",
+            "/privacy",
+            "/impressum",
+            "/basecamp",
+            "/projects/a/b",
+            "/about/",
+            "/projects/",
+        ] {
+            let (status, location, _) = redirect(path, &["de"]).await;
+            assert!(location.is_none(), "{path}");
+            assert_ne!(status, StatusCode::TEMPORARY_REDIRECT, "{path}");
+        }
+        for path in ["/privacy", "/impressum"] {
+            assert_eq!(redirect(path, &["de"]).await.0, StatusCode::NOT_FOUND);
+        }
+    }
+
+    #[tokio::test]
+    async fn renamed_project_without_language_ends_at_the_renamed_project() {
+        let app = test_app();
+        let first = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/projects/portfolio")
+                    .header("accept-language", "de")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(first.headers()["location"], "/de-DE/projects/portfolio");
+        let second = app
+            .oneshot(
+                Request::builder()
+                    .uri("/de-DE/projects/portfolio")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(second.status(), StatusCode::PERMANENT_REDIRECT);
+        assert_eq!(
+            second.headers()["location"],
+            "/de-DE/projects/service-portfolio"
+        );
+    }
+
+    #[tokio::test]
+    async fn unknown_project_without_language_ends_at_the_404_page_of_the_visitor() {
+        let (_, location, _) = redirect("/projects/nope", &["de"]).await;
+        let location = location.unwrap();
+        assert_eq!(location, "/de-DE/projects/nope");
+        let (status, body) = get(test_app(), &location).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(body.contains(r#"<html lang="de-DE""#));
+    }
+
+    #[tokio::test]
+    async fn undecodable_project_id_renders_the_404_page_of_the_language() {
+        for id in ["%ff", "%ED%A0%80"] {
+            let (status, body) = get(test_app(), &format!("/de-DE/projects/{id}")).await;
+            assert_eq!(status, StatusCode::NOT_FOUND, "{id}");
+            assert!(body.contains(r#"<html lang="de-DE""#), "{id}");
+            assert!(body.contains("Verlaufen?"), "{id}");
+            assert!(body.contains(r#"href="/en-US/projects""#), "{id}");
+            let (_, location, _) = redirect(&format!("/projects/{id}"), &["de"]).await;
+            assert_eq!(location, Some(format!("/de-DE/projects/{id}")), "{id}");
+        }
     }
 
     #[tokio::test]
@@ -556,8 +803,9 @@ mod tests {
 
     #[tokio::test]
     async fn unknown_project_stays_not_found() {
-        let (status, _) = get(test_app(), "/en-US/projects/does-not-exist").await;
+        let (status, body) = get(test_app(), "/en-US/projects/does-not-exist").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(body.contains(r#"href="/de-DE/projects/does-not-exist""#));
     }
 
     #[tokio::test]
@@ -576,6 +824,8 @@ mod tests {
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert!(body.contains(r#"lang="de-DE""#));
         assert!(body.contains("Verlaufen?"));
+        assert!(body.contains(r#"class="btn" href="/de-DE""#));
+        assert!(body.contains(r#"href="/en-US/404""#));
     }
 
     #[tokio::test]
