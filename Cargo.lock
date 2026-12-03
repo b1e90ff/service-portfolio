@@ -1388,7 +1388,6 @@ dependencies = [
  "axum-client-ip",
  "dotenvy",
  "governor",
- "http",
  "http-body-util",
  "hyper",
  "jiff",

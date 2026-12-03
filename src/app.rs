@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use axum::Router;
+use axum::http::header::{CACHE_CONTROL, REFERRER_POLICY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS};
+use axum::http::{HeaderName, HeaderValue, StatusCode};
 use axum::routing::{get, post};
-use http::HeaderValue;
-use http::header::CACHE_CONTROL;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::compression::CompressionLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
@@ -105,24 +105,24 @@ pub fn router(state: AppState) -> Router {
         .fallback_service(public_assets)
         .layer(client_ip_source.into_extension())
         .layer(SetResponseHeaderLayer::if_not_present(
-            http::header::X_FRAME_OPTIONS,
+            X_FRAME_OPTIONS,
             HeaderValue::from_static("DENY"),
         ))
         .layer(SetResponseHeaderLayer::if_not_present(
-            http::header::X_CONTENT_TYPE_OPTIONS,
+            X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
         ))
         .layer(SetResponseHeaderLayer::if_not_present(
-            http::header::REFERRER_POLICY,
+            REFERRER_POLICY,
             HeaderValue::from_static("strict-origin-when-cross-origin"),
         ))
         .layer(SetResponseHeaderLayer::if_not_present(
-            http::HeaderName::from_static("permissions-policy"),
+            HeaderName::from_static("permissions-policy"),
             HeaderValue::from_static("camera=(), microphone=(), geolocation=()"),
         ))
         .layer(CompressionLayer::new().gzip(true).br(true))
         .layer(TimeoutLayer::with_status_code(
-            http::StatusCode::GATEWAY_TIMEOUT,
+            StatusCode::GATEWAY_TIMEOUT,
             Duration::from_secs(15),
         ))
         .layer(CatchPanicLayer::new())
@@ -182,8 +182,8 @@ mod tests {
     use crate::view::layout::{THREE_VENDOR, stylesheet_href};
     use axum::body::Body;
     use axum::extract::ConnectInfo;
+    use axum::http::Request;
     use axum::http::request::Builder;
-    use axum::http::{Request, StatusCode};
     use axum_client_ip::ClientIpSource;
     use http_body_util::BodyExt;
     use tower::ServiceExt;
