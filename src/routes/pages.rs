@@ -1,3 +1,4 @@
+use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, Uri};
 use axum::response::{IntoResponse, Redirect, Response};
@@ -116,28 +117,37 @@ pub async fn projects_list(State(state): State<AppState>, ctx: LocaleCtx) -> Mar
     layout(page)
 }
 
+fn not_found_page(state: &AppState, locale: &str, path: &str) -> Response {
+    let messages = state.i18n.get(locale);
+    let m = messages.as_ref();
+    let body = view::not_found::body(locale, m);
+    let page = Page::new(
+        state,
+        locale,
+        m,
+        path,
+        m.notfound.title.clone(),
+        m.notfound.message.clone(),
+        body,
+    );
+    (StatusCode::NOT_FOUND, layout(page)).into_response()
+}
+
 pub async fn project_detail(
     State(state): State<AppState>,
     ctx: LocaleCtx,
-    Path(id): Path<String>,
+    id: Result<Path<String>, PathRejection>,
 ) -> Response {
+    let Ok(Path(id)) = id else {
+        return not_found_page(&state, &ctx.locale, "/projects");
+    };
     if let Some((_, renamed)) = RENAMED_PROJECTS.iter().find(|(old, _)| *old == id) {
         return Redirect::permanent(&format!("/{}/projects/{renamed}", ctx.locale)).into_response();
     }
     let m = ctx.messages.as_ref();
     let path = format!("/projects/{id}");
     let Some(project) = view::projects::find(m, &id) else {
-        let body = view::not_found::body(&ctx.locale, m);
-        let page = Page::new(
-            &state,
-            &ctx.locale,
-            m,
-            &path,
-            m.notfound.title.clone(),
-            m.notfound.message.clone(),
-            body,
-        );
-        return (StatusCode::NOT_FOUND, layout(page)).into_response();
+        return not_found_page(&state, &ctx.locale, &path);
     };
 
     let mut page = Page::new(
@@ -197,19 +207,7 @@ pub async fn fallback_not_found(State(state): State<AppState>, uri: Uri) -> Resp
     } else {
         state.settings.default_locale.clone()
     };
-    let messages = state.i18n.get(&locale);
-    let m = messages.as_ref();
-    let body = view::not_found::body(&locale, m);
-    let page = Page::new(
-        &state,
-        &locale,
-        m,
-        "/404",
-        m.notfound.title.clone(),
-        m.notfound.message.clone(),
-        body,
-    );
-    (StatusCode::NOT_FOUND, layout(page)).into_response()
+    not_found_page(&state, &locale, "/404")
 }
 
 #[cfg(test)]
