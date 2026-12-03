@@ -67,17 +67,14 @@ pub fn basecamp_body(locale: &str, m: &Messages) -> Markup {
 
 pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value> {
     vec![
-        schema::person(state, m, &m.skills.flattened()),
-        schema::website(state, m),
         schema::portfolio(state, locale, m),
         schema::web_page(
             state,
             locale,
             "",
             &m.hero.page_title,
-            &m.hero.description,
+            &m.metadata.description,
             "WebPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(state, locale, &[(m.navigation.home.as_str(), "")]),
     ]
@@ -92,7 +89,6 @@ pub fn basecamp_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> V
             &m.basecamp.page_title,
             &m.basecamp.description,
             "ProfilePage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

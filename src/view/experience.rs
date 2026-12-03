@@ -57,7 +57,6 @@ pub fn extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<Value>
             &m.experience.title,
             &m.experience.description,
             "WebPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

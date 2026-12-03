@@ -63,7 +63,6 @@ pub fn list_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Vec<V
             &m.projects.title,
             &m.projects.description,
             "CollectionPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,
@@ -100,7 +99,7 @@ pub fn detail_extra_schemas(
         "description": project.description,
         "image": image,
         "dateCreated": project.date,
-        "creator": { "@type": "Person", "name": m.structured_data.person.name },
+        "creator": schema::person_ref(state),
         "keywords": project.technologies,
     });
 
@@ -112,7 +111,6 @@ pub fn detail_extra_schemas(
             &project.title,
             &project.description,
             "WebPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

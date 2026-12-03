@@ -43,9 +43,8 @@ pub fn privacy_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> Ve
             locale,
             "/privacy",
             &m.privacy.title,
-            &m.footer.privacy,
+            &m.privacy.description,
             "WebPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,
@@ -65,9 +64,8 @@ pub fn impressum_extra_schemas(state: &AppState, locale: &str, m: &Messages) -> 
             locale,
             "/impressum",
             &m.impressum.title,
-            &m.footer.impressum,
+            &m.impressum.description,
             "WebPage",
-            &m.structured_data.person.name,
         ),
         schema::breadcrumb(
             state,

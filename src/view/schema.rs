@@ -11,31 +11,8 @@ pub fn json_ld(value: &Value) -> Markup {
     html! { script type="application/ld+json" { (PreEscaped(json)) } }
 }
 
-pub fn organization(state: &AppState, locale: &str, m: &Messages) -> Value {
-    let base = &state.settings.base_url;
-    let image = absolute(base, &m.structured_data.person.image);
-    let same_as: Vec<&str> = [
-        m.social.github.href.as_str(),
-        m.social.linkedin.href.as_str(),
-    ]
-    .iter()
-    .copied()
-    .filter(|s| s.starts_with("http"))
-    .collect();
-
-    json!({
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "@id": format!("{base}#organization"),
-        "name": m.structured_data.person.name,
-        "url": format!("{base}/{locale}"),
-        "image": image,
-        "logo": image,
-        "sameAs": same_as,
-        "founder": { "@type": "Person", "name": m.structured_data.person.name },
-        "areaServed": { "@type": "Country", "name": area_served_name(locale) },
-        "knowsAbout": m.structured_data.portfolio.about,
-    })
+pub fn person_ref(state: &AppState) -> Value {
+    json!({ "@id": format!("{}#person", state.settings.base_url) })
 }
 
 pub fn site_navigation(state: &AppState, locale: &str, m: &Messages) -> Value {
@@ -85,7 +62,6 @@ pub fn web_page(
     name: &str,
     description: &str,
     page_type: &str,
-    author_name: &str,
 ) -> Value {
     let base = &state.settings.base_url;
     let url = format!("{base}/{locale}{path}");
@@ -97,30 +73,39 @@ pub fn web_page(
         "name": name,
         "description": description,
         "inLanguage": locale,
-        "isPartOf": { "@type": "WebSite", "@id": format!("{base}#website") },
-        "about": { "@type": "Person", "name": author_name },
+        "isPartOf": { "@id": format!("{base}#website") },
+        "about": person_ref(state),
     })
 }
 
-pub fn person(state: &AppState, m: &Messages, skills_flat: &[String]) -> Value {
+pub fn person(state: &AppState, m: &Messages) -> Value {
     let base = &state.settings.base_url;
     let p = &m.structured_data.person;
-    let image = absolute(base, &p.image);
-    json!({
+    let mut node = json!({
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": format!("{base}#person"),
         "name": p.name,
         "jobTitle": p.job_title,
         "description": p.description,
-        "image": image,
+        "image": absolute(base, &p.image),
         "url": base,
         "email": p.email,
         "sameAs": p.same_as,
-        "knowsAbout": skills_flat,
-    })
+        "homeLocation": { "@type": "Country", "name": m.hero.location },
+        "knowsAbout": p.knows_about,
+    });
+    if let Some(station) = m.experience.items.first() {
+        node["worksFor"] = json!({
+            "@type": "Organization",
+            "name": station.company,
+            "url": m.hero.current_employer_url,
+        });
+    }
+    node
 }
 
-pub fn website(state: &AppState, m: &Messages) -> Value {
+pub fn website(state: &AppState, locale: &str, m: &Messages) -> Value {
     let base = &state.settings.base_url;
     let w = &m.structured_data.website;
     json!({
@@ -130,6 +115,8 @@ pub fn website(state: &AppState, m: &Messages) -> Value {
         "name": w.name,
         "description": w.description,
         "url": base,
+        "inLanguage": locale,
+        "publisher": person_ref(state),
     })
 }
 
@@ -144,7 +131,7 @@ pub fn portfolio(state: &AppState, locale: &str, m: &Messages) -> Value {
         "dateCreated": p.date_created,
         "genre": p.genre,
         "about": p.about,
-        "author": { "@type": "Person", "name": m.structured_data.person.name },
+        "author": person_ref(state),
         "url": format!("{base}/{locale}/projects"),
     })
 }
@@ -157,50 +144,189 @@ fn absolute(base: &str, url: &str) -> String {
     }
 }
 
-fn area_served_name(locale: &str) -> &'static str {
-    match locale {
-        "de-DE" => "Schweiz",
-        _ => "Switzerland",
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn organization_contains_name_and_same_as() {
+    fn person_carries_identity_employer_and_country() {
         let state = crate::fixtures::live_state();
-        let m = state.i18n.get("en-US");
-        let v = organization(&state, "en-US", &m);
-        assert_eq!(v["@type"], "ProfessionalService");
-        assert!(!v["sameAs"].as_array().unwrap().is_empty());
-        assert_eq!(v["url"], "https://example.test/en-US");
+        for (locale, country) in [("de-DE", "Schweiz"), ("en-US", "Switzerland")] {
+            let m = state.i18n.get(locale);
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "@id": "https://example.test#person",
+                "name": "Niklas Tat",
+                "jobTitle": "Senior Backend & Platform Engineer",
+                "description": m.structured_data.person.description,
+                "image": "https://example.test/tat.webp",
+                "url": "https://example.test",
+                "email": "niklas@tat.systems",
+                "sameAs": [
+                    "https://github.com/b1e90ff",
+                    "https://linkedin.com/in/niklas-tat-5219a024b",
+                ],
+                "homeLocation": { "@type": "Country", "name": country },
+                "knowsAbout": m.structured_data.person.knows_about,
+                "worksFor": {
+                    "@type": "Organization",
+                    "name": "Eventfrog AG",
+                    "url": "https://eventfrog.net",
+                },
+            });
+            assert_eq!(person(&state, &m), expected);
+        }
+    }
+
+    #[test]
+    fn person_without_a_station_has_no_employer() {
+        let state = crate::fixtures::state();
+        let mut m = crate::fixtures::messages("en-US");
+        m.experience.items.clear();
+        assert!(person(&state, &m).get("worksFor").is_none());
+    }
+
+    #[test]
+    fn website_names_language_and_publisher() {
+        let state = crate::fixtures::live_state();
+        for locale in ["en-US", "de-DE"] {
+            let m = state.i18n.get(locale);
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "@id": "https://example.test#website",
+                "name": "Niklas Tat | Senior Backend & Platform Engineer",
+                "description": m.structured_data.website.description,
+                "url": "https://example.test",
+                "inLanguage": locale,
+                "publisher": { "@id": "https://example.test#person" },
+            });
+            assert_eq!(website(&state, locale, &m), expected);
+        }
+    }
+
+    #[test]
+    fn portfolio_is_a_work_of_the_person() {
+        let state = crate::fixtures::live_state();
+        for (locale, genre) in [
+            ("en-US", "Technical Portfolio"),
+            ("de-DE", "Technisches Portfolio"),
+        ] {
+            let m = state.i18n.get(locale);
+            let p = &m.structured_data.portfolio;
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "CreativeWork",
+                "name": "Portfolio | Senior Backend & Platform Engineer",
+                "description": p.description,
+                "dateCreated": "2025-06-10",
+                "genre": genre,
+                "about": p.about,
+                "author": { "@id": "https://example.test#person" },
+                "url": format!("https://example.test/{locale}/projects"),
+            });
+            assert_eq!(portfolio(&state, locale, &m), expected);
+        }
+    }
+
+    #[test]
+    fn navigation_pairs_names_with_addresses() {
+        let state = crate::fixtures::live_state();
+        for (locale, names) in [
+            (
+                "en-US",
+                [
+                    "Home",
+                    "Basecamp",
+                    "Projects",
+                    "About me",
+                    "Experience",
+                    "Contact",
+                ],
+            ),
+            (
+                "de-DE",
+                [
+                    "Startseite",
+                    "Basislager",
+                    "Projekte",
+                    "Über mich",
+                    "Erfahrung",
+                    "Kontakt",
+                ],
+            ),
+        ] {
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "SiteNavigationElement",
+                "name": names,
+                "url": [
+                    format!("https://example.test/{locale}"),
+                    format!("https://example.test/{locale}/basecamp"),
+                    format!("https://example.test/{locale}/projects"),
+                    format!("https://example.test/{locale}/about"),
+                    format!("https://example.test/{locale}/experience"),
+                    format!("https://example.test/{locale}/contact"),
+                ],
+            });
+            let m = state.i18n.get(locale);
+            assert_eq!(site_navigation(&state, locale, &m), expected);
+        }
     }
 
     #[test]
     fn breadcrumb_uses_one_based_positions() {
         let state = crate::fixtures::live_state();
-        let v = breadcrumb(&state, "en-US", &[("Home", ""), ("Projects", "/projects")]);
-        let list = v["itemListElement"].as_array().unwrap();
-        assert_eq!(list[0]["position"], 1);
-        assert_eq!(list[1]["position"], 2);
-        assert_eq!(list[1]["item"], "https://example.test/en-US/projects");
+        for locale in ["en-US", "de-DE"] {
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": format!("https://example.test/{locale}"),
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Projects",
+                        "item": format!("https://example.test/{locale}/projects"),
+                    },
+                ],
+            });
+            let items = [("Home", ""), ("Projects", "/projects")];
+            assert_eq!(breadcrumb(&state, locale, &items), expected);
+        }
     }
 
     #[test]
-    fn web_page_carries_inlanguage() {
+    fn web_page_belongs_to_the_website_and_the_person() {
         let state = crate::fixtures::live_state();
-        let v = web_page(
-            &state,
-            "de-DE",
-            "/about",
-            "About",
-            "About description",
-            "AboutPage",
-            "Niklas Tat",
-        );
-        assert_eq!(v["inLanguage"], "de-DE");
-        assert_eq!(v["@type"], "AboutPage");
+        for locale in ["en-US", "de-DE"] {
+            let url = format!("https://example.test/{locale}/about");
+            let expected = json!({
+                "@context": "https://schema.org",
+                "@type": "AboutPage",
+                "@id": format!("{url}#webpage"),
+                "url": url,
+                "name": "About",
+                "description": "About description",
+                "inLanguage": locale,
+                "isPartOf": { "@id": "https://example.test#website" },
+                "about": { "@id": "https://example.test#person" },
+            });
+            let page = web_page(
+                &state,
+                locale,
+                "/about",
+                "About",
+                "About description",
+                "AboutPage",
+            );
+            assert_eq!(page, expected);
+        }
     }
 }

@@ -13,29 +13,44 @@ pub const HEIGHT: u32 = 630;
 const INTER_BOLD: &[u8] = include_bytes!("../assets/fonts/Inter-Bold.ttf");
 const INTER_REGULAR: &[u8] = include_bytes!("../assets/fonts/Inter-Regular.ttf");
 
+const DESCRIPTION_WIDTH: usize = 80;
+const DESCRIPTION_LINES: usize = 3;
+const DESCRIPTION_TOP: u32 = 468;
+const DESCRIPTION_STEP: u32 = 36;
+
 pub fn render_png(locale: &str, m: &Messages) -> Result<Vec<u8>> {
     let svg = build_svg(locale, m);
-    let mut db = fontdb::Database::new();
-    db.load_font_data(INTER_BOLD.to_vec());
-    db.load_font_data(INTER_REGULAR.to_vec());
-
-    let opts = Options {
-        fontdb: Arc::new(db),
-        font_family: "Inter".to_string(),
-        ..Default::default()
-    };
-
-    let tree = Tree::from_str(&svg, &opts).context("parse generated svg")?;
+    let tree = Tree::from_str(&svg, &options()).context("parse generated svg")?;
     let mut pixmap = Pixmap::new(WIDTH, HEIGHT).context("allocate pixmap")?;
     resvg::render(&tree, Transform::default(), &mut pixmap.as_mut());
     pixmap.encode_png().context("encode png")
 }
 
+fn options() -> Options<'static> {
+    let mut db = fontdb::Database::new();
+    db.load_font_data(INTER_BOLD.to_vec());
+    db.load_font_data(INTER_REGULAR.to_vec());
+    Options {
+        fontdb: Arc::new(db),
+        font_family: "Inter".to_string(),
+        ..Default::default()
+    }
+}
+
 fn build_svg(locale: &str, m: &Messages) -> String {
     let job_title = xml_escape(&m.structured_data.person.job_title);
     let name = xml_escape(&m.structured_data.person.name);
-    let description = xml_escape(&truncate(&m.metadata.description, 110));
-    let page_title = xml_escape(&m.hero.page_title);
+    let description: String = wrap(&m.metadata.description, DESCRIPTION_WIDTH, DESCRIPTION_LINES)
+        .iter()
+        .enumerate()
+        .map(|(i, line)| {
+            let y = DESCRIPTION_TOP + i as u32 * DESCRIPTION_STEP;
+            format!(
+                r#"<text x="64" y="{y}" font-size="26" font-weight="400" fill="rgba(245,245,247,0.74)">{}</text>"#,
+                xml_escape(line)
+            )
+        })
+        .collect();
     let host = xml_escape(domain_from_email(&m.structured_data.person.email));
     let locale_label = xml_escape(locale);
 
@@ -68,11 +83,8 @@ fn build_svg(locale: &str, m: &Messages) -> String {
 
     <text x="60" y="400" font-size="92" font-weight="700" letter-spacing="-3" fill="url(#accent)">{name}</text>
 
-    <text x="64" y="468" font-size="26" font-weight="400" fill="rgba(245,245,247,0.74)">
-      <tspan>{description}</tspan>
-    </text>
+    {description}
 
-    <text x="64" y="572" font-size="18" font-weight="500" fill="rgba(245,245,247,0.50)" letter-spacing="0.5">{page_title}</text>
     <text x="1136" y="572" font-size="18" font-weight="500" fill="rgba(245,245,247,0.50)" text-anchor="end" letter-spacing="0.5">{host} · {locale_label}</text>
   </g>
 </svg>"##
@@ -94,19 +106,29 @@ fn xml_escape(s: &str) -> String {
     out
 }
 
-fn truncate(s: &str, max_chars: usize) -> String {
-    let mut iter = s.chars();
-    let head: String = iter.by_ref().take(max_chars).collect();
-    if iter.next().is_some() {
-        let mut head = head;
-        // trim back to a word boundary
-        while !head.is_empty() && !head.ends_with(' ') {
-            head.pop();
+fn wrap(text: &str, width: usize, max_lines: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_string()),
         }
-        head.trim_end().to_string() + "…"
-    } else {
-        head
     }
+    if lines.len() > max_lines {
+        lines.truncate(max_lines);
+        let last = &mut lines[max_lines - 1];
+        while last.chars().count() >= width {
+            match last.rfind(' ') {
+                Some(at) => last.truncate(at),
+                None => break,
+            }
+        }
+        last.push('…');
+    }
+    lines
 }
 
 fn domain_from_email(email: &str) -> &str {
@@ -116,9 +138,7 @@ fn domain_from_email(email: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::Settings;
     use crate::i18n::I18n;
-    use axum_client_ip::ClientIpSource;
 
     fn fixture_messages() -> Arc<Messages> {
         let i18n = I18n::load(&["en-US".to_string()], "en-US").unwrap();
@@ -146,26 +166,107 @@ mod tests {
     }
 
     #[test]
-    fn truncate_word_boundary() {
-        let s = "hello world how are you";
-        assert_eq!(truncate(s, 11), "hello…");
+    fn wrap_breaks_at_word_boundaries() {
+        let lines = wrap("hello world how are you", 11, 3);
+        assert_eq!(lines, ["hello world", "how are you"]);
+    }
+
+    #[test]
+    fn wrap_cuts_the_last_line_with_an_ellipsis() {
+        let lines = wrap("one two three four five six", 9, 2);
+        assert_eq!(lines, ["one two", "three…"]);
+        let full = wrap("one two three six seven", 9, 2);
+        assert_eq!(full, ["one two", "three…"]);
+    }
+
+    #[test]
+    fn wrap_splits_a_line_one_character_too_long() {
+        assert_eq!(wrap("hello world", 10, 3), ["hello", "world"]);
+    }
+
+    #[test]
+    fn wrap_keeps_text_that_fills_every_line() {
+        let lines = wrap("hello world how are you", 11, 2);
+        assert_eq!(lines, ["hello world", "how are you"]);
+    }
+
+    #[test]
+    fn description_lines_follow_each_other() {
+        let m = fixture_messages();
+        let svg = build_svg("en-US", &m);
+        assert!(svg.contains(r#"<text x="64" y="468""#));
+        assert!(svg.contains(r#"<text x="64" y="504""#));
+    }
+
+    #[test]
+    fn wrap_keeps_a_single_word_wider_than_the_line() {
+        let lines = wrap("abcdefghijkl mnopqrstuvwx yz", 5, 2);
+        assert_eq!(lines, ["abcdefghijkl", "mnopqrstuvwx…"]);
+    }
+
+    #[test]
+    fn site_descriptions_fill_two_lines_unshortened() {
+        for locale in ["en-US", "de-DE"] {
+            let m = crate::fixtures::messages(locale);
+            let text = &m.metadata.description;
+            let lines = wrap(text, DESCRIPTION_WIDTH, DESCRIPTION_LINES);
+            assert_eq!(lines.len(), 2, "{locale}");
+            assert_eq!(&lines.join(" "), text);
+        }
+    }
+
+    #[test]
+    fn a_long_description_takes_three_lines_of_the_card() {
+        let mut m = crate::fixtures::messages("en-US");
+        m.metadata.description = "word ".repeat(200);
+        let svg = build_svg("en-US", &m);
+        assert_eq!(svg.matches(r#"font-size="26""#).count(), 3);
+        assert_eq!(svg.matches('…').count(), 1);
+    }
+
+    #[test]
+    fn card_text_stays_inside_the_card() {
+        for locale in ["en-US", "de-DE"] {
+            let i18n = I18n::load(&[locale.to_string()], locale).unwrap();
+            let m = i18n.get(locale);
+            let svg = build_svg(locale, &m);
+            let tree = Tree::from_str(&svg, &options()).unwrap();
+            let mut texts = Vec::new();
+            collect_text_boxes(tree.root(), &mut texts);
+            assert!(texts.len() >= 5, "{locale}: {} text nodes", texts.len());
+            for b in texts {
+                assert!(
+                    b.left() >= 0.0 && b.right() <= WIDTH as f32 - 48.0,
+                    "{locale}: {b:?}"
+                );
+                assert!(
+                    b.top() >= 0.0 && b.bottom() <= HEIGHT as f32 - 24.0,
+                    "{locale}: {b:?}"
+                );
+            }
+        }
+    }
+
+    fn collect_text_boxes(group: &resvg::usvg::Group, out: &mut Vec<resvg::usvg::Rect>) {
+        for node in group.children() {
+            match node {
+                resvg::usvg::Node::Group(g) => collect_text_boxes(g, out),
+                resvg::usvg::Node::Text(t) => out.push(t.abs_bounding_box()),
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn card_does_not_name_a_page() {
+        let m = fixture_messages();
+        let svg = build_svg("en-US", &m);
+        assert!(!svg.contains(&m.hero.page_title));
     }
 
     #[test]
     fn domain_extracted() {
         assert_eq!(domain_from_email("a@example.com"), "example.com");
         assert_eq!(domain_from_email("invalid"), "invalid");
-    }
-
-    // SAFETY: serialise env mutation across the test binary.
-    fn _settings_unused() -> Settings {
-        Settings {
-            bind: "0.0.0.0:0".into(),
-            base_url: "https://example.test".into(),
-            default_locale: "en-US".into(),
-            locales: vec!["en-US".into()],
-            client_ip_source: ClientIpSource::ConnectInfo,
-            smtp: None,
-        }
     }
 }

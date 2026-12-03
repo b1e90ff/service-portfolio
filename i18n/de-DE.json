@@ -9,7 +9,7 @@
       "experience": "Erfahrung und Tech-Stack: Java, Kubernetes, Cloud",
       "contact": "Kontakt: Projektanfragen und fachlicher Austausch"
     },
-    "description": "Senior Backend & Platform Engineer aus der Schweiz: Backend-Systeme mit Java und Rust, sicher betrieben auf eigenen Servern, Kubernetes und in der Cloud.",
+    "description": "Senior Backend & Platform Engineer aus der Schweiz: Backend-Systeme mit Java und Rust, Plattformarchitektur auf eigenen Servern und in der Cloud.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
@@ -36,6 +36,7 @@
   },
   "about": {
     "aboutTitle": "Über mich",
+    "description": "Niklas Tat, Senior Backend & Platform Engineer: wie ich arbeite, was mir wichtig ist und was ich abseits der Tastatur mache.",
     "avatar": {
       "image": "/images/about/niklas_tat.webp",
       "alt": "Niklas Tat, Senior Backend & Platform Engineer"
@@ -143,6 +144,7 @@
   },
   "impressum": {
     "title": "Impressum",
+    "description": "Kontaktadresse und rechtliche Hinweise von Niklas Tat, tat.systems.",
     "sections": [
       { "title": "Kontaktadresse und Verantwortung", "type": "contact", "lines": ["Niklas Tat", "Mattenstrasse 28", "4632 Trimbach", "Schweiz", "", "E-Mail: niklas@tat.systems"] },
       { "title": "Haftungsausschluss", "type": "text", "content": "Der Autor übernimmt keinerlei Gewähr hinsichtlich der inhaltlichen Richtigkeit, Genauigkeit, Aktualität, Zuverlässigkeit und Vollständigkeit der Informationen. Haftungsansprüche gegen den Autor wegen Schäden materieller oder immaterieller Art, welche aus dem Zugriff oder der Nutzung bzw. Nichtnutzung der veröffentlichten Informationen, durch Missbrauch der Verbindung oder durch technische Störungen entstanden sind, werden ausgeschlossen.\n\nVerweise und Links auf Webseiten Dritter liegen ausserhalb unseres Verantwortungsbereichs. Es wird jegliche Verantwortung für solche Webseiten abgelehnt. Der Zugriff und die Nutzung solcher Webseiten erfolgen auf eigene Gefahr des jeweiligen Nutzers." }
@@ -150,6 +152,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
+    "description": "Wie diese Website mit Daten umgeht: Hosting, Cloudflare CDN, lokale Speicherung, Kontaktformular und Ihre Rechte.",
     "sections": [
       { "title": "1. Datenschutz auf einen Blick", "type": "subsection", "subsections": [{ "title": "Allgemeine Hinweise", "type": "text", "content": "Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können. Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website finden Sie im nächsten Abschnitt." }] },
       { "title": "2. Verantwortliche Stelle und Hosting", "type": "subsection", "subsections": [{ "title": "Verantwortlicher", "type": "text", "content": "Verantwortlich für die Datenverarbeitung im Sinne der Datenschutzgesetze ist:\n\nNiklas Tat\nMattenstrasse 28\n4632, Trimbach\nSchweiz\nE-Mail: niklas@tat.systems" }, { "title": "Externes Hosting bei Hetzner", "type": "text", "content": "Diese Website wird extern bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland, gehostet. Die personenbezogenen Daten, die auf dieser Website erfasst werden, werden auf den Servern von Hetzner gespeichert. Hierbei kann es sich v. a. um IP-Adressen, Kontaktanfragen, Meta- und Kommunikationsdaten, Kontaktdaten, Namen und sonstige Daten, die über eine Website generiert werden, handeln.\n\nDas Hosting erfolgt zum Zwecke der sicheren, schnellen und effizienten Bereitstellung unseres Online-Angebots durch einen professionellen Anbieter. Dies stellt ein berechtigtes Interesse dar. Wir haben mit Hetzner einen Vertrag zur Auftragsverarbeitung (AVV) abgeschlossen, der eine datenschutzkonforme Verarbeitung sicherstellt." }] },
@@ -162,7 +165,7 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Ich bin Senior Backend & Platform Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie auf eigenen Servern, Kubernetes und in der Cloud und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems" },
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Ich bin Senior Backend & Platform Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie auf eigenen Servern, Kubernetes und in der Cloud und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "Plattformarchitektur", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "Microservices", "Observability", "Security"] },
     "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projekte, Erfahrung und Kontakt von Niklas Tat, Senior Backend & Platform Engineer." },
     "portfolio": { "name": "Portfolio | Senior Backend & Platform Engineer", "description": "Ausgewählte Projekte von Niklas Tat aus Backend-Entwicklung, Plattform, Automatisierung und Infrastruktur.", "dateCreated": "2025-06-10", "genre": "Technisches Portfolio", "about": ["Backend-Entwicklung", "Platform Engineering", "DevOps", "Systemarchitektur", "Microservices & API-Design", "Cloud-Architektur", "CI/CD-Automatisierung", "Kubernetes & Docker", "Observability"] }
   },

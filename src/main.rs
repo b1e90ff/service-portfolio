@@ -12,8 +12,9 @@ mod email;
 mod fixtures;
 mod healthcheck;
 mod i18n;
-mod keywords;
 mod locale;
+#[cfg(test)]
+mod metadata_tests;
 mod og;
 mod ordering;
 mod rate_limit;
