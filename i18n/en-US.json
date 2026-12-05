@@ -182,7 +182,7 @@
     "focus": [
       { "title": "Backend services", "description": "APIs and services in Java and Rust, cleanly scoped, tested and documented." },
       { "title": "Platform & CI/CD", "description": "Kubernetes, Helm and pipelines that let teams ship quickly and safely." },
-      { "title": "Servers & cloud", "description": "Our own servers, Google Cloud and Hetzner, set up as code and reproducible at any time." },
+      { "title": "Servers & cloud", "description": "On-premises, Google Cloud and Hetzner: infrastructure as code, reproducible at any time." },
       { "title": "Security & operations", "description": "Hardening, defense against attacks, monitoring and on-call, so systems run securely and incidents are fixed quickly." }
     ]
   },
