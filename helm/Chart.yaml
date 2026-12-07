@@ -2,8 +2,8 @@ apiVersion: v2
 name: portfolio-service
 description: Portfolio Web Service
 type: application
-version: 2.3.1
-appVersion: "2.3.1"
+version: 2.4.0
+appVersion: "2.4.0"
 icon: https://tat.systems/favicon.ico
 dependencies:
   - name: web-service
