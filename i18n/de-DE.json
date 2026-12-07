@@ -3,17 +3,17 @@
     "title": "",
     "titleTemplate": "%s | Niklas Tat",
     "titles": {
-      "home": "Niklas Tat | Senior Backend & Platform Engineer, Schweiz",
+      "home": "Niklas Tat | Senior Platform & Backend Engineer, Schweiz",
       "projects": "Projekte: Backend, Kubernetes, Rust",
-      "about": "Über mich: Senior Backend & Platform Engineer",
+      "about": "Über mich: Senior Platform & Backend Engineer",
       "experience": "Erfahrung und Tech-Stack: Java, Kubernetes, Cloud",
       "contact": "Kontakt: Projektanfragen und fachlicher Austausch"
     },
-    "description": "Senior Backend & Platform Engineer aus der Schweiz: Backend-Entwicklung mit Java und Rust sowie Plattformarchitektur für On-Premises und Cloud.",
+    "description": "Senior Platform & Backend Engineer aus der Schweiz: zuverlässige Plattformen für On-Premises und Cloud sowie Backend-Entwicklung mit Java und Rust.",
     "manifest": {
       "name": "tat.systems",
       "shortName": "tat.systems",
-      "description": "Senior Backend & Platform Engineer"
+      "description": "Senior Platform & Backend Engineer"
     }
   },
   "navigation": {
@@ -26,7 +26,7 @@
     "title": "Hi, ich bin Niklas Tat.",
     "pageTitle": "Startseite",
     "availability": "Offen für Projekte und fachlichen Austausch",
-    "description": "Ich entwickle Backend-Systeme und sorge für ihren sicheren und zuverlässigen Betrieb, On-Premises wie in der Cloud.",
+    "description": "Ich baue Plattformen und Backend-Systeme und sorge für ihren sicheren und zuverlässigen Betrieb, On-Premises wie in der Cloud.",
     "ctaProjects": "Projekte ansehen",
     "ctaContact": "Nachricht schreiben",
     "currentlyAt": "Aktuell bei",
@@ -36,10 +36,10 @@
   },
   "about": {
     "aboutTitle": "Über mich",
-    "description": "Niklas Tat, Senior Backend & Platform Engineer: wie ich arbeite, was mir wichtig ist und was ich abseits der Tastatur mache.",
+    "description": "Niklas Tat, Senior Platform & Backend Engineer: wie ich arbeite, was mir wichtig ist und was ich abseits der Tastatur mache.",
     "avatar": {
       "image": "/images/about/niklas_tat.webp",
-      "alt": "Niklas Tat, Senior Backend & Platform Engineer"
+      "alt": "Niklas Tat, Senior Platform & Backend Engineer"
     },
     "bio": {
       "title": "Niklas Tat",
@@ -76,8 +76,8 @@
       { "name": "Cloud & Infrastruktur", "skills": ["AWS", "Hetzner", "Cloudflare", "DigitalOcean", "Linux", "Proxmox", "Rancher", "Nginx", "HAProxy", "pfSense", "Tomcat", "Microsoft 365"] },
       { "name": "Google Cloud", "skills": ["GKE", "Compute Engine", "Cloud Run", "Cloud Functions", "Cloud Load Balancing", "Cloud Armor", "Cloud CDN", "Cloud DNS", "Cloud NAT", "VPC", "Private Service Connect", "IAM", "Workload Identity Federation", "Secret Manager", "Cloud KMS", "Certificate Manager", "Security Command Center", "Cloud SQL", "Memorystore", "Cloud Storage", "BigQuery", "Artifact Registry", "Cloud Monitoring", "Cloud Logging", "Cloud Trace", "Error Reporting", "Config Connector", "Deployment Manager"] },
       { "name": "Daten & Messaging", "skills": ["SQL", "PostgreSQL", "MariaDB", "MySQL", "MongoDB", "Redis", "Kafka", "RabbitMQ", "Solr", "InfluxDB", "SQLite"] },
-      { "name": "Observability", "skills": ["Prometheus", "Grafana", "OpenTelemetry", "Incident Response", "On-Call"] },
-      { "name": "Security", "skills": ["Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply-Chain-Security", "DDoS-Abwehr", "WAF", "Härtung"] },
+      { "name": "Observability & SRE", "skills": ["Site Reliability Engineering", "Prometheus", "Grafana", "OpenTelemetry", "Incident Response", "On-Call"] },
+      { "name": "Security", "skills": ["DevSecOps", "Microsoft Entra ID", "OAuth 2.0", "Sealed Secrets", "Supply-Chain-Security", "DDoS-Abwehr", "WAF", "Härtung"] },
       { "name": "KI & Automatisierung", "skills": ["Claude Code", "Claude API", "MCP", "KI-Agenten", "Hindsight", "Lokale LLMs (Ollama)", "Automatisierte Code-Reviews", "Prozessautomatisierung"] }
     ],
     "more": "…und vieles mehr: die Liste wächst mit jedem Projekt."
@@ -85,12 +85,12 @@
   "experience": {
     "title": "Erfahrung",
     "items": [
-      { "title": "Senior Backend & Platform Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Heute", "description": [{ "label": "Backend", "text": "Architektur und Entwicklung von Backend-Services in Java mit Spring und Quarkus im Team, Weiterentwicklung hin zu Microservices." }, { "label": "Plattform", "text": "Architektur, Skalierung und Betrieb der Plattform auf eigenen Servern, Google Cloud und Kubernetes: Migration von GitLab zu GitHub, CI/CD mit GitHub Actions, Build- und Release-Automatisierung, automatisierte Code-Reviews mit KI, Lasttests, Logging, Monitoring, Alerting, On-Call und Störungsbehebung, MySQL und Solr samt Migrationen, Kostenoptimierung." }, { "label": "Security", "text": "Verantwortung für Security und Compliance: Schutz vor DDoS und anderen Angriffen, Härtung von Infrastruktur und Pipelines, Identitäten und Zugriffe." }, { "label": "IT", "text": "Verantwortung für die gesamte IT-Infrastruktur mit Microsoft 365 und den Arbeitsplätzen der Mitarbeitenden." }] },
+      { "title": "Senior Platform & Backend Engineer", "company": "Eventfrog AG", "start": "2023", "period": "2023 - Heute", "description": [{ "label": "Plattform", "text": "Architektur, Skalierung und Betrieb der Plattform auf eigenen Servern, Google Cloud und Kubernetes: Migration von GitLab zu GitHub, CI/CD mit GitHub Actions, Build- und Release-Automatisierung, automatisierte Code-Reviews mit KI, Lasttests, Logging, Monitoring, Alerting, On-Call und Störungsbehebung, MySQL und Solr samt Migrationen, Kostenoptimierung." }, { "label": "Backend", "text": "Architektur und Entwicklung von Backend-Services in Java mit Spring und Quarkus im Team, Weiterentwicklung hin zu Microservices." }, { "label": "Security", "text": "Verantwortung für Security und Compliance: Schutz vor DDoS und anderen Angriffen, Härtung von Infrastruktur und Pipelines, Identitäten und Zugriffe." }, { "label": "IT", "text": "Verantwortung für die gesamte IT-Infrastruktur mit Microsoft 365 und den Arbeitsplätzen der Mitarbeitenden." }] },
       { "title": "Gesellschafter, Backend-Entwickler & DevOps", "company": "ByteStudio UG", "start": "2017", "period": "2017 - 2022", "description": "Als Gesellschafter: Architektur und Entwicklung von Infrastruktur, Microservices sowie Desktop- und Web-Anwendungen. Prozess- und Testautomatisierung, Betrieb und Projektplanung." },
       { "title": "Backend-Entwickler", "company": "Freelancer", "start": "2015", "period": "2015 - 2022", "description": "Konzeption und Entwicklung von Backend-Anwendungen und Infrastruktur für verschiedene Kunden, inklusive Automatisierung, Wartung und Betrieb." }
     ],
     "heading": "Stack & Stationen",
-    "description": "Stationen und Tech-Stack als Backend- und Platform Engineer, vom Freelancer über die eigene Firma bis zur Plattform von Eventfrog.",
+    "description": "Stationen und Tech-Stack als Platform- und Backend Engineer, vom Freelancer über die eigene Firma bis zur Plattform von Eventfrog.",
     "rolesTitle": "Stationen"
   },
   "projects": {
@@ -165,9 +165,9 @@
     ]
   },
   "structuredData": {
-    "person": { "name": "Niklas Tat", "jobTitle": "Senior Backend & Platform Engineer", "description": "Ich bin Senior Backend & Platform Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie mit Kubernetes, On-Premises und in der Cloud, und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "Plattformarchitektur", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "Microservices", "Observability", "Security"] },
-    "website": { "name": "Niklas Tat | Senior Backend & Platform Engineer", "description": "Projekte, Erfahrung und Kontakt von Niklas Tat, Senior Backend & Platform Engineer." },
-    "portfolio": { "name": "Portfolio | Senior Backend & Platform Engineer", "description": "Ausgewählte Projekte von Niklas Tat aus Backend-Entwicklung, Plattform, Automatisierung und Infrastruktur.", "dateCreated": "2025-06-10", "genre": "Technisches Portfolio", "about": ["Backend-Entwicklung", "Platform Engineering", "DevOps", "Systemarchitektur", "Microservices & API-Design", "Cloud-Architektur", "CI/CD-Automatisierung", "Kubernetes & Docker", "Observability"] }
+    "person": { "name": "Niklas Tat", "jobTitle": "Senior Platform & Backend Engineer", "description": "Ich bin Senior Platform & Backend Engineer aus der Schweiz und programmiere beruflich seit über zehn Jahren. Ich entwickle Backend-Systeme mit Java und Rust, betreibe sie mit Kubernetes, On-Premises und in der Cloud, und sichere sie gegen Angriffe ab. Wiederkehrende Abläufe vereinfache und automatisiere ich.", "image": "/tat.webp", "sameAs": ["https://github.com/b1e90ff", "https://linkedin.com/in/niklas-tat-5219a024b"], "email": "niklas@tat.systems", "knowsAbout": ["Java", "Rust", "Spring", "Quarkus", "Plattformarchitektur", "Kubernetes", "Google Cloud", "CI/CD", "GitHub Actions", "Microservices", "Observability", "Security"] },
+    "website": { "name": "Niklas Tat | Senior Platform & Backend Engineer", "description": "Projekte, Erfahrung und Kontakt von Niklas Tat, Senior Platform & Backend Engineer." },
+    "portfolio": { "name": "Portfolio | Senior Platform & Backend Engineer", "description": "Ausgewählte Projekte von Niklas Tat aus Backend-Entwicklung, Plattform, Automatisierung und Infrastruktur.", "dateCreated": "2025-06-10", "genre": "Technisches Portfolio", "about": ["Backend-Entwicklung", "Platform Engineering", "DevOps", "Systemarchitektur", "Microservices & API-Design", "Cloud-Architektur", "CI/CD-Automatisierung", "Kubernetes & Docker", "Observability"] }
   },
   "notfound": {
     "title": "Hier geht es nicht weiter",
