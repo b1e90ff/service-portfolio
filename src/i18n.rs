@@ -642,7 +642,7 @@ mod tests {
 
     #[test]
     fn catalogue_texts_hold_no_banned_wording() {
-        const BANNED: [&str; 12] = [
+        const BANNED: [&str; 13] = [
             "\u{2013}",
             "\u{2014}",
             "ß",
@@ -654,14 +654,15 @@ mod tests {
             "pragmatic and analytical",
             "remote-arbeit",
             "productive remote work",
-            "backend & platform engineering",
+            "backend & platform engineer",
+            "platform & backend engineering",
         ];
         fn is_banned(text: &str) -> bool {
             let text = text.to_lowercase();
             let count = |needle: &str| text.matches(needle).count();
             BANNED.iter().any(|b| text.contains(b))
-                || count("backend & platform engineer")
-                    > count("senior backend & platform engineer")
+                || count("platform & backend engineer")
+                    > count("senior platform & backend engineer")
         }
         fn banned(value: &serde_json::Value, path: &str, found: &mut Vec<String>) {
             match value {
@@ -700,16 +701,16 @@ mod tests {
                 "de-DE",
                 [
                     (
-                        "Backend",
-                        &["Spring und Quarkus im Team", "hin zu Microservices."][..],
-                    ),
-                    (
                         "Plattform",
                         &[
                             "Architektur, Skalierung und Betrieb",
                             "auf eigenen Servern",
                             "von GitLab zu GitHub, CI/CD mit GitHub Actions, Build- und Release-Automatisierung,",
-                        ],
+                        ][..],
+                    ),
+                    (
+                        "Backend",
+                        &["Spring und Quarkus im Team", "hin zu Microservices."],
                     ),
                     (
                         "Security",
@@ -722,18 +723,18 @@ mod tests {
                 "en-US",
                 [
                     (
-                        "Backend",
-                        &[
-                            "Spring and Quarkus as part of a team",
-                            "towards microservices.",
-                        ][..],
-                    ),
-                    (
                         "Platform",
                         &[
                             "Architecture, scaling and operation",
                             "on our own servers",
                             "from GitLab to GitHub, CI/CD with GitHub Actions, build and release automation,",
+                        ][..],
+                    ),
+                    (
+                        "Backend",
+                        &[
+                            "Spring and Quarkus as part of a team",
+                            "towards microservices.",
                         ],
                     ),
                     (

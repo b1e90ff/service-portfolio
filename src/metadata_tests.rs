@@ -371,11 +371,11 @@ async fn the_home_description_is_the_site_description() {
     for (locale, description) in [
         (
             "en-US",
-            "Senior Backend & Platform Engineer from Switzerland: backend development with Java and Rust, and platform architecture for on-premises and cloud.",
+            "Senior Platform & Backend Engineer from Switzerland: reliable platforms for on-premises and cloud, and backend development with Java and Rust.",
         ),
         (
             "de-DE",
-            "Senior Backend & Platform Engineer aus der Schweiz: Backend-Entwicklung mit Java und Rust sowie Plattformarchitektur für On-Premises und Cloud.",
+            "Senior Platform & Backend Engineer aus der Schweiz: zuverlässige Plattformen für On-Premises und Cloud sowie Backend-Entwicklung mit Java und Rust.",
         ),
     ] {
         assert_eq!(Rendered::get(locale, "").await.description(), description);

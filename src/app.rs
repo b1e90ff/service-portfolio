@@ -572,11 +572,11 @@ mod tests {
         for (path, title) in [
             (
                 "/de-DE",
-                "Niklas Tat | Senior Backend &amp; Platform Engineer, Schweiz",
+                "Niklas Tat | Senior Platform &amp; Backend Engineer, Schweiz",
             ),
             (
                 "/en-US",
-                "Niklas Tat | Senior Backend &amp; Platform Engineer, Switzerland",
+                "Niklas Tat | Senior Platform &amp; Backend Engineer, Switzerland",
             ),
             (
                 "/de-DE/projects",
@@ -588,11 +588,11 @@ mod tests {
             ),
             (
                 "/de-DE/about",
-                "Über mich: Senior Backend &amp; Platform Engineer | Niklas Tat",
+                "Über mich: Senior Platform &amp; Backend Engineer | Niklas Tat",
             ),
             (
                 "/en-US/about",
-                "About me: Senior Backend &amp; Platform Engineer | Niklas Tat",
+                "About me: Senior Platform &amp; Backend Engineer | Niklas Tat",
             ),
             (
                 "/de-DE/experience",
@@ -650,7 +650,7 @@ mod tests {
     #[tokio::test]
     async fn current_station_renders_four_labelled_lines() {
         let (_, body) = get(test_app(), "/de-DE/experience").await;
-        let at: Vec<usize> = ["Backend", "Plattform", "Security", "IT"]
+        let at: Vec<usize> = ["Plattform", "Backend", "Security", "IT"]
             .iter()
             .map(|label| body.find(&format!("<p><b>{label}:</b> ")).unwrap())
             .collect();
