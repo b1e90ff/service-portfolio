@@ -642,7 +642,7 @@ mod tests {
 
     #[test]
     fn catalogue_texts_hold_no_banned_wording() {
-        const BANNED: [&str; 13] = [
+        const BANNED: [&str; 15] = [
             "\u{2013}",
             "\u{2014}",
             "ß",
@@ -655,6 +655,8 @@ mod tests {
             "remote-arbeit",
             "productive remote work",
             "backend & platform engineer",
+            "backend and platform engineer",
+            "backend- und platform engineer",
             "platform & backend engineering",
         ];
         fn is_banned(text: &str) -> bool {
