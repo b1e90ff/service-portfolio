@@ -640,32 +640,66 @@ mod tests {
         }
     }
 
+    const BANNED: [&str; 11] = [
+        "\u{2013}",
+        "\u{2014}",
+        "ß",
+        "zeitnah",
+        "promptly",
+        "shortly",
+        "security by design",
+        "pragmatisch und analytisch",
+        "pragmatic and analytical",
+        "remote-arbeit",
+        "productive remote work",
+    ];
+
+    fn title_words(text: &str) -> String {
+        text.replace("plattform", "platform")
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !matches!(*w, "" | "and" | "und" | "sowie"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
+    fn is_banned(text: &str) -> bool {
+        let text = text.to_lowercase();
+        let words = title_words(&text);
+        let count = |needle: &str| text.matches(needle).count();
+        BANNED.iter().any(|b| text.contains(b))
+            || words.contains("backend platform engineer")
+            || words.contains("platform backend engineering")
+            || count("platform & backend engineer") > count("senior platform & backend engineer")
+    }
+
+    #[test]
+    fn old_title_order_is_banned_with_any_separator() {
+        for text in [
+            "Senior Backend & Platform Engineer",
+            "Backend and Platform Engineer",
+            "Backend- und Plattform-Engineer",
+            "Backend sowie Platform Engineer",
+            "backend/platform engineer",
+            "Backend+Platform Engineer",
+            "Backend, Platform Engineer",
+            "Backend\u{2010}Platform\u{a0}Engineer",
+            "BACKEND & PLATFORM ENGINEERING",
+            "Senior Platform & Backend Engineering",
+            "Platform & Backend Engineer",
+        ] {
+            assert!(is_banned(text), "{text}");
+        }
+        for text in [
+            "Senior Platform & Backend Engineer",
+            "als Platform- und Backend Engineer",
+            "as a platform and backend engineer",
+        ] {
+            assert!(!is_banned(text), "{text}");
+        }
+    }
+
     #[test]
     fn catalogue_texts_hold_no_banned_wording() {
-        const BANNED: [&str; 15] = [
-            "\u{2013}",
-            "\u{2014}",
-            "ß",
-            "zeitnah",
-            "promptly",
-            "shortly",
-            "security by design",
-            "pragmatisch und analytisch",
-            "pragmatic and analytical",
-            "remote-arbeit",
-            "productive remote work",
-            "backend & platform engineer",
-            "backend and platform engineer",
-            "backend- und platform engineer",
-            "platform & backend engineering",
-        ];
-        fn is_banned(text: &str) -> bool {
-            let text = text.to_lowercase();
-            let count = |needle: &str| text.matches(needle).count();
-            BANNED.iter().any(|b| text.contains(b))
-                || count("platform & backend engineer")
-                    > count("senior platform & backend engineer")
-        }
         fn banned(value: &serde_json::Value, path: &str, found: &mut Vec<String>) {
             match value {
                 serde_json::Value::String(s) if is_banned(s) => {
