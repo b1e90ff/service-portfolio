@@ -63,7 +63,7 @@ lettre    = { version = "0.11", default-features = false, features = ["builder",
 validator = { version = "0.21", features = ["derive"] }
 governor  = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
 
-maud   = { version = "0.27", features = ["axum"] }
+maud   = { version = "0.28", features = ["axum"] }
 jiff   = { version = "1", default-features = false, features = ["std"] }
 url    = "2"
 
